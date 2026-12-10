@@ -44,6 +44,8 @@ export type Database = {
           archived_at: string | null
           color: string
           created_at: string
+          credit_limit: number | null
+          default_payment_account_id: string | null
           id: string
           initial_balance: number
           name: string
@@ -56,6 +58,8 @@ export type Database = {
           archived_at?: string | null
           color?: string
           created_at?: string
+          credit_limit?: number | null
+          default_payment_account_id?: string | null
           id?: string
           initial_balance?: number
           name: string
@@ -67,11 +71,44 @@ export type Database = {
           archived_at?: string | null
           color?: string
           created_at?: string
+          credit_limit?: number | null
+          default_payment_account_id?: string | null
           id?: string
           initial_balance?: number
           name?: string
           type?: Database["public"]["Enums"]["account_type"]
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      card_cycles: {
+        Row: {
+          card_id: string
+          closing_day: number
+          created_at: string
+          due_day: number
+          id: string
+          starts_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: string
+          closing_day: number
+          created_at?: string
+          due_day: number
+          id?: string
+          starts_at: string
+          user_id?: string
+        }
+        Update: {
+          card_id?: string
+          closing_day?: number
+          created_at?: string
+          due_day?: number
+          id?: string
+          starts_at?: string
           user_id?: string
         }
         Relationships: []
@@ -147,7 +184,11 @@ export type Database = {
           date: string
           description: string
           id: string
+          installment_count: number | null
+          installment_number: number | null
+          invoice_month: string | null
           payment_method: Database["public"]["Enums"]["payment_method"] | null
+          purchase_id: string | null
           to_account_id: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at: string
@@ -162,7 +203,11 @@ export type Database = {
           date: string
           description?: string
           id?: string
+          installment_count?: number | null
+          installment_number?: number | null
+          invoice_month?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          purchase_id?: string | null
           to_account_id?: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
@@ -176,7 +221,11 @@ export type Database = {
           date?: string
           description?: string
           id?: string
+          installment_count?: number | null
+          installment_number?: number | null
+          invoice_month?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          purchase_id?: string | null
           to_account_id?: string | null
           type?: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
@@ -231,17 +280,45 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      invoice_totals: {
+        Row: {
+          card_id: string | null
+          invoice_month: string | null
+          paid: number | null
+          total: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       create_default_records: {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      replace_transactions: {
+        Args: { p_delete_id?: string; p_delete_purchase_id?: string; p_rows: Json }
+        Returns: Database["public"]["Tables"]["transactions"]["Row"][]
+      }
+      save_card: {
+        Args: {
+          p_closing_day?: number
+          p_color: string
+          p_credit_limit?: number
+          p_cycle_starts_at?: string
+          p_default_payment_account_id?: string
+          p_due_day?: number
+          p_id?: string
+          p_name: string
+        }
+        Returns: Database["public"]["Tables"]["accounts"]["Row"]
+      }
     }
     Enums: {
-      account_type: "checking" | "wallet"
+      account_type: "checking" | "wallet" | "credit_card"
       category_kind: "income" | "expense"
-      payment_method: "cash" | "debit" | "pix"
+      payment_method: "cash" | "debit" | "pix" | "credit"
       transaction_type: "income" | "expense" | "transfer"
     }
     CompositeTypes: {
@@ -373,9 +450,9 @@ export const Constants = {
   },
   public: {
     Enums: {
-      account_type: ["checking", "wallet"],
+      account_type: ["checking", "wallet", "credit_card"],
       category_kind: ["income", "expense"],
-      payment_method: ["cash", "debit", "pix"],
+      payment_method: ["cash", "debit", "pix", "credit"],
       transaction_type: ["income", "expense", "transfer"],
     },
   },
