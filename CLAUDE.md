@@ -19,15 +19,21 @@ GRANA is a personal finance PWA (Brazil, BRL) replacing spreadsheets, with a sha
 | `npm run typecheck` / `npm run lint` / `npm test` | TypeScript, oxlint, Vitest. |
 | `npx supabase migration new <name>` | New migration in `supabase/migrations/`. |
 | `npx supabase db push --remote` | Apply migrations to the linked remote project (without `--remote` the CLI targets the local Docker stack). |
-| `npm run db:types` | Regenerate `src/lib/database.types.ts` (local stack). |
+| `npm run db:types` | Regenerate `src/lib/database.types.ts` from the linked project (after `db push --remote`). |
 
 Env: copy `.env.example` to `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`).
 
 ## Project layout
 
-- `src/app/` — router and app shell. `src/features/<feature>/` — pages, hooks and schemas per feature (auth, home, …).
-- `src/domain/` — pure business rules + tests. `src/lib/` — Supabase client, DB types, utils. `src/components/ui/` — shadcn (generated; add with `npx shadcn add <name>`).
-- Routes and UI copy are pt-BR (`/entrar`, `/cadastro`, `/recuperar-senha`, `/redefinir-senha`).
+- `src/app/` — router and app shell (header nav on desktop, bottom nav + "+" button on mobile).
+- `src/features/<feature>/` — pages, `api.ts` (TanStack Query hooks over Supabase) and forms per feature: auth, home, accounts, categories, transactions, settings, profile.
+- The transaction dialog is global: open it with `useQuickAdd()` (`openNew` / `openEdit`) from `transactions/quick-add-context`.
+- `src/domain/` — pure business rules + tests (`calendar`, `financial-month`, `money`, `transactions`).
+- `src/lib/` — Supabase client, DB types, `unwrap`/`dbErrorMessage`, utils. `src/components/` — shared app components; `src/components/ui/` — shadcn (generated; add with `npx shadcn add <name>`).
+- Dates are `YYYY-MM-DD` strings handled by `domain/calendar` (no `Date` math); "today" is `todayInSaoPaulo()`.
+- Forms use native `<select>` (`SelectField`) for better pickers on phones.
+- Routes and UI copy are pt-BR (`/entrar`, `/cadastro`, `/lancamentos`, `/contas`, `/categorias`, `/configuracoes`…).
+- No Docker locally: to check a migration, apply it on PGlite with a stub `auth` schema (`auth.users`, `auth.uid()`, roles `anon`/`authenticated`) before `db push --remote`.
 
 ## Git
 
@@ -50,7 +56,7 @@ Env: copy `.env.example` to `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PU
 | Table | Purpose |
 |---|---|
 | `profiles` | User settings, incl. `financial_month_start_day` (1–28, default 1; owner uses 26). |
-| `accounts` | `type`: `checking` \| `wallet` \| `credit_card`. Cards have `closing_day`, `due_day`, `default_payment_account_id`, optional `credit_limit`. `initial_balance`. |
+| `accounts` | `type`: `checking` \| `wallet` \| `credit_card` (`credit_card` and the card columns come in phase 2). Cards have `closing_day`, `due_day`, `default_payment_account_id`, optional `credit_limit`. `initial_balance`. Composite FKs `(id, user_id)` keep transactions on the owner's own accounts/categories. View `account_balances` (security_invoker) gives each balance. |
 | `categories` | `kind`: `income` \| `expense`. Name, color, icon. No subcategories. |
 | `transactions` | `type`: `income` \| `expense` \| `transfer`. `amount` (cents, positive), `date`, `account_id`, `to_account_id` (transfers), `category_id`, `payment_method` (`cash` \| `debit` \| `credit` \| `pix`), `invoice_id`, `purchase_id` + `installment_number`/`installment_count`, `recurring_id`, `shared_expense_id`. |
 | `purchases` | Groups installments of one credit purchase (total, count). |

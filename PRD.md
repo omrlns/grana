@@ -193,14 +193,19 @@ Não é algo frequente, mas precisa ser possível. Em todos os casos, **a mudan�
 
 ## 8. Roadmap
 
-| Fase | Entrega |
-|---|---|
-| 0 | Setup: projeto Vite + React + TS, Supabase, autenticação, PWA, deploy. |
-| 1 | Contas, categorias, lançamentos (receita, despesa, transferência), saldos. |
-| 2 | Cartões, faturas, parcelamento e pagamento de fatura. |
-| 3 | Gastos fixos, orçamentos com saldo acumulado e Home. |
-| 4 | MÔNEY: espaço, convite, gastos compartilhados, acertos e saldo. |
-| 5 | Extras: login com Google, relatórios e gráficos, importação, tags. |
+| Fase | Entrega | Status |
+|---|---|---|
+| 0 | Setup: projeto Vite + React + TS, Supabase, autenticação, PWA, deploy. | ✅ |
+| 1 | Contas, categorias, lançamentos (receita, despesa, transferência), saldos. | ✅ |
+| 2 | Cartões, faturas, parcelamento e pagamento de fatura. | |
+| 3 | Gastos fixos, orçamentos com saldo acumulado e Home. | |
+| 4 | MÔNEY: espaço, convite, gastos compartilhados, acertos e saldo. | |
+| 5 | Extras: login com Google, relatórios e gráficos, importação, tags. | |
+
+Notas da fase 1:
+- Novos usuários começam com a conta **Carteira** e um conjunto de categorias padrão, que podem ser editadas ou arquivadas.
+- Formas de pagamento disponíveis: dinheiro (carteira), pix e débito (conta corrente). **Crédito** entra na fase 2, junto com os cartões.
+- Enquanto a regra de transição do §6.6 não for implementada, o dia de início do mês financeiro só pode ser trocado **antes do primeiro lançamento**.
 
 ## 9. Questões em aberto
 
