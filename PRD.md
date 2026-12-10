@@ -198,7 +198,7 @@ Não é algo frequente, mas precisa ser possível. Em todos os casos, **a mudan�
 |---|---|---|
 | 0 | Setup: projeto Vite + React + TS, Supabase, autenticação, PWA, deploy. | ✅ |
 | 1 | Contas, categorias, lançamentos (receita, despesa, transferência), saldos. | ✅ |
-| 2 | Cartões, faturas, parcelamento e pagamento de fatura. | |
+| 2 | Cartões, faturas, parcelamento e pagamento de fatura. | ✅ |
 | 3 | Gastos fixos, orçamentos com saldo acumulado e Home. | |
 | 4 | MÔNEY: espaço, convite, gastos compartilhados, acertos e saldo. | |
 | 5 | Extras: login com Google, relatórios e gráficos, importação, tags. | |
@@ -207,6 +207,14 @@ Notas da fase 1:
 - Novos usuários começam com a conta **Carteira** e um conjunto de categorias padrão, que podem ser editadas ou arquivadas.
 - Formas de pagamento disponíveis: dinheiro (carteira), pix e débito (conta corrente). **Crédito** entra na fase 2, junto com os cartões.
 - Enquanto a regra de transição do §6.6 não for implementada, o dia de início do mês financeiro só pode ser trocado **antes do primeiro lançamento**.
+
+Notas da fase 2:
+- A fatura não é uma tabela: é identificada pelo cartão + mês em que fecha. As datas saem do histórico de fechamento/vencimento do cartão, e o total é a soma das compras (o pago é a soma dos pagamentos).
+- Cartão não tem saldo inicial: o limite usado vem só das compras lançadas no GRANA.
+- Compras parceladas feitas antes de usar o GRANA podem ser lançadas a partir de uma parcela (ex.: 4/10); as anteriores não são lançadas.
+- Parcelas: até 48. Editar ou excluir qualquer parcela altera a compra inteira.
+- Pagar fatura é uma transferência da conta para o cartão, indicando a fatura paga. Pagamento parcial é permitido; a fatura fica "Fechada"/"Vencida" até o total ser pago.
+- Status da fatura: Futura, Aberta, Fechada, Vencida, Paga.
 
 ## 9. Questões em aberto
 

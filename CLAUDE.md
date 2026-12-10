@@ -26,9 +26,9 @@ Env: copy `.env.example` to `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PU
 ## Project layout
 
 - `src/app/` — router and app shell (header nav on desktop, bottom nav + "+" button on mobile).
-- `src/features/<feature>/` — pages, `api.ts` (TanStack Query hooks over Supabase) and forms per feature: auth, home, accounts, categories, transactions, settings, profile.
+- `src/features/<feature>/` — pages, `api.ts` (TanStack Query hooks over Supabase) and forms per feature: auth, home, accounts (incl. cards), invoices, categories, transactions, settings, profile.
 - The transaction dialog is global: open it with `useQuickAdd()` (`openNew` / `openEdit`) from `transactions/quick-add-context`.
-- `src/domain/` — pure business rules + tests (`calendar`, `financial-month`, `money`, `transactions`).
+- `src/domain/` — pure business rules + tests (`calendar`, `financial-month`, `money`, `transactions`, `card-cycle`, `installments`, `invoices`).
 - `src/lib/` — Supabase client, DB types, `unwrap`/`dbErrorMessage`, utils. `src/components/` — shared app components; `src/components/ui/` — shadcn (generated; add with `npx shadcn add <name>`).
 - Dates are `YYYY-MM-DD` strings handled by `domain/calendar` (no `Date` math); "today" is `todayInSaoPaulo()`.
 - Forms use native `<select>` (`SelectField`) for better pickers on phones.
@@ -56,11 +56,11 @@ Env: copy `.env.example` to `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PU
 | Table | Purpose |
 |---|---|
 | `profiles` | User settings, incl. `financial_month_start_day` (1–28, default 1 = calendar month; the owner uses 1). Independent from each card's closing/due cycle. |
-| `accounts` | `type`: `checking` \| `wallet` \| `credit_card` (`credit_card` and the card columns come in phase 2). Cards have `closing_day`, `due_day`, `default_payment_account_id`, optional `credit_limit`. `initial_balance`. Composite FKs `(id, user_id)` keep transactions on the owner's own accounts/categories. View `account_balances` (security_invoker) gives each balance. |
+| `accounts` | `type`: `checking` \| `wallet` \| `credit_card` (type can't change). `initial_balance` (always 0 for cards). Cards have optional `credit_limit` and `default_payment_account_id` (a checking account). Composite FKs `(id, user_id)` keep transactions on the owner's own accounts/categories. View `account_balances` (security_invoker) gives each balance; a card's balance is −purchases + payments. Create/edit cards through RPC `save_card` (card + cycle in one call). |
+| `card_cycles` | History of a card's `closing_day`/`due_day`, each valid from invoice month `starts_at` (1st of a month) onward. |
 | `categories` | `kind`: `income` \| `expense`. Name, color, icon. No subcategories. |
-| `transactions` | `type`: `income` \| `expense` \| `transfer`. `amount` (cents, positive), `date`, `account_id`, `to_account_id` (transfers), `category_id`, `payment_method` (`cash` \| `debit` \| `credit` \| `pix`), `invoice_id`, `purchase_id` + `installment_number`/`installment_count`, `recurring_id`, `shared_expense_id`. |
-| `purchases` | Groups installments of one credit purchase (total, count). |
-| `invoices` | Per card: `closing_date`, `due_date`, status. |
+| `transactions` | `type`: `income` \| `expense` \| `transfer`. `amount` (cents, positive), `date`, `account_id`, `to_account_id` (transfers), `category_id`, `payment_method` (`cash` \| `debit` \| `credit` \| `pix`; wallet→cash, checking→pix/debit, card→credit). Card entries carry `invoice_month` (1st of the month the invoice closes in): credit purchases, and transfers to a card (invoice payments). Credit purchases: one row per installment sharing `purchase_id`, with `installment_number`/`installment_count` (1 = à vista). Later: `recurring_id`, `shared_expense_id`. Replace/delete a purchase as a group with RPC `replace_transactions`. |
+| Invoices | **No table.** An invoice is (card, `invoice_month`); its dates come from `card_cycles` (`src/domain/card-cycle.ts`) and its totals from view `invoice_totals` (`total` purchases, `paid` payments). |
 | `recurring_expenses` | Fixed expenses: amount, day, category, account, payment method, active flag, optional `space_id`. |
 | `budgets` | Monthly amount per expense category, versioned by `starts_at` month (a change creates a new row; past months keep their value). |
 | `spaces`, `space_members`, `space_invites` | MÔNEY space and membership via email invite. |
