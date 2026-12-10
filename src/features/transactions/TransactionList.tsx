@@ -61,7 +61,12 @@ function TransactionRow({ tx, lookups, onSelect }: { tx: Transaction; lookups: L
   } else {
     title = tx.description || category?.name || 'Sem descrição'
     if (tx.installment_count && tx.installment_count > 1) title += ` (${tx.installment_number}/${tx.installment_count})`
-    const parts = [tx.description ? category?.name : undefined, account?.name, tx.payment_method && paymentMethodLabels[tx.payment_method]]
+    const parts = [
+      tx.recurring_id ? 'Fixo' : undefined,
+      tx.description ? category?.name : undefined,
+      account?.name,
+      tx.payment_method && paymentMethodLabels[tx.payment_method],
+    ]
     subtitle = parts.filter(Boolean).join(' · ')
   }
 

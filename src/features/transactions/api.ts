@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { accountsKey } from '@/features/accounts/api'
 import { invoicesKey } from '@/features/invoices/api'
@@ -54,14 +55,18 @@ export function usePurchaseGroup(purchaseId: string | null | undefined) {
   })
 }
 
-function useInvalidateLedger() {
+/** Refreshes everything derived from transactions: lists, balances, invoices, budgets. */
+export function useInvalidateLedger() {
   const queryClient = useQueryClient()
-  return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: transactionsKey }),
-      queryClient.invalidateQueries({ queryKey: accountsKey }),
-      queryClient.invalidateQueries({ queryKey: invoicesKey }),
-    ])
+  return useCallback(
+    () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: transactionsKey }),
+        queryClient.invalidateQueries({ queryKey: accountsKey }),
+        queryClient.invalidateQueries({ queryKey: invoicesKey }),
+      ]),
+    [queryClient],
+  )
 }
 
 /**

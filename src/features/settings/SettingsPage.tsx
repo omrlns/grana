@@ -101,6 +101,9 @@ export function SettingsPage() {
           <Link to="/categorias" className="text-primary underline-offset-4 hover:underline">
             Categorias
           </Link>
+          <Link to="/gastos-fixos" className="text-primary underline-offset-4 hover:underline">
+            Gastos fixos
+          </Link>
         </CardContent>
       </Card>
     </div>
