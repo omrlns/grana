@@ -9,6 +9,7 @@ import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { SignInPage } from '@/features/auth/SignInPage'
 import { SignUpPage } from '@/features/auth/SignUpPage'
 import { HomePage } from '@/features/home/HomePage'
+import { InvoicesPage } from '@/features/invoices/InvoicesPage'
 import { AppLayout } from './AppLayout'
 
 export const router = createBrowserRouter([
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <HomePage /> },
           { path: 'lancamentos', element: <TransactionsPage /> },
+          { path: 'faturas', element: <InvoicesPage /> },
           { path: 'contas', element: <AccountsPage /> },
           { path: 'categorias', element: <CategoriesPage /> },
           { path: 'configuracoes', element: <SettingsPage /> },

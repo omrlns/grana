@@ -1,4 +1,4 @@
-import { House, Landmark, List, LogOut, Plus, Settings, Shapes, type LucideIcon } from 'lucide-react'
+import { CreditCard, House, Landmark, List, LogOut, Plus, Settings, Shapes, type LucideIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -7,13 +7,15 @@ import { useQuickAdd } from '@/features/transactions/quick-add-context'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
-type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
+type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; desktopOnly?: boolean }
 
 const navItems: NavItem[] = [
   { to: '/', label: 'Início', icon: House, end: true },
   { to: '/lancamentos', label: 'Lançamentos', icon: List },
+  { to: '/faturas', label: 'Faturas', icon: CreditCard },
   { to: '/contas', label: 'Contas', icon: Landmark },
-  { to: '/categorias', label: 'Categorias', icon: Shapes },
+  // Mobile reaches it from Configurações.
+  { to: '/categorias', label: 'Categorias', icon: Shapes, desktopOnly: true },
 ]
 
 export function AppLayout() {
@@ -89,7 +91,7 @@ function Shell() {
               <Plus className="size-7" />
             </button>
           </div>
-          {navItems.slice(2).map((item) => (
+          {navItems.slice(2).filter((item) => !item.desktopOnly).map((item) => (
             <BottomNavLink key={item.to} item={item} />
           ))}
         </div>

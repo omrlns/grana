@@ -5,11 +5,14 @@ import { Money } from '@/components/Money'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { formatDateBR } from '@/domain/calendar'
 import { formatFinancialMonth } from '@/domain/financial-month'
 import { summarize } from '@/domain/transactions'
-import { useAccounts } from '@/features/accounts/api'
+import { isCard, useAccounts } from '@/features/accounts/api'
 import { useAuth } from '@/features/auth/auth-context'
 import { useCategories } from '@/features/categories/api'
+import { InvoiceStatusBadge } from '@/features/invoices/InvoiceStatusBadge'
+import { useCardOverviews } from '@/features/invoices/use-card-overviews'
 import { useTransactions } from '@/features/transactions/api'
 import { useQuickAdd } from '@/features/transactions/quick-add-context'
 import { TransactionList } from '@/features/transactions/TransactionList'
@@ -24,7 +27,10 @@ export function HomePage() {
   const { data: transactions, isLoading: loadingTransactions } = useTransactions(range)
   const { openNew, openEdit } = useQuickAdd()
 
-  const active = accounts?.filter((a) => !a.archived_at) ?? []
+  const { data: cards } = useCardOverviews()
+
+  // Card balances are debt on invoices, not money in accounts.
+  const active = accounts?.filter((a) => !a.archived_at && !isCard(a)) ?? []
   const total = active.reduce((sum, a) => sum + a.balance, 0)
   const totals = summarize(transactions ?? [])
   const lookups = useMemo(
@@ -95,6 +101,34 @@ export function HomePage() {
           </CardContent>
         </Card>
       </div>
+
+      {cards.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardDescription>Faturas a pagar</CardDescription>
+            <CardAction>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/faturas">
+                  Faturas <ArrowRight />
+                </Link>
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {cards.map(({ card, toPay }) => (
+              <Link key={card.id} to={`/faturas?cartao=${card.id}`} className="flex items-center gap-2 text-sm">
+                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: card.color }} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{card.name}</span>
+                  <span className="block text-xs text-muted-foreground">vence {formatDateBR(toPay.dueDate)}</span>
+                </span>
+                <InvoiceStatusBadge status={toPay.status} />
+                <Money cents={toPay.status === 'paid' ? toPay.total : toPay.remaining} className="font-medium" />
+              </Link>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
