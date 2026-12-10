@@ -97,6 +97,37 @@ export type Database = {
           },
         ]
       }
+      budgets: {
+        Row: {
+          amount: number
+          category_id: string
+          created_at: string
+          id: string
+          starts_at: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category_id: string
+          created_at?: string
+          id?: string
+          starts_at: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          category_id?: string
+          created_at?: string
+          id?: string
+          starts_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       card_cycles: {
         Row: {
           card_id: string
@@ -205,6 +236,58 @@ export type Database = {
         }
         Relationships: []
       }
+      recurring_expenses: {
+        Row: {
+          account_id: string
+          active: boolean
+          amount: number
+          archived_at: string | null
+          category_id: string
+          created_at: string
+          day: number
+          description: string
+          generated_through: string | null
+          id: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          starts_at: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          active?: boolean
+          amount: number
+          archived_at?: string | null
+          category_id: string
+          created_at?: string
+          day: number
+          description: string
+          generated_through?: string | null
+          id?: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          starts_at: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          account_id?: string
+          active?: boolean
+          amount?: number
+          archived_at?: string | null
+          category_id?: string
+          created_at?: string
+          day?: number
+          description?: string
+          generated_through?: string | null
+          id?: string
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          starts_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           account_id: string
@@ -219,6 +302,8 @@ export type Database = {
           invoice_month: string | null
           payment_method: Database["public"]["Enums"]["payment_method"] | null
           purchase_id: string | null
+          recurring_id: string | null
+          recurring_period: string | null
           to_account_id: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at: string
@@ -238,6 +323,8 @@ export type Database = {
           invoice_month?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
           purchase_id?: string | null
+          recurring_id?: string | null
+          recurring_period?: string | null
           to_account_id?: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
@@ -256,6 +343,8 @@ export type Database = {
           invoice_month?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
           purchase_id?: string | null
+          recurring_id?: string | null
+          recurring_period?: string | null
           to_account_id?: string | null
           type?: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
@@ -310,6 +399,16 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      daily_expenses: {
+        Row: {
+          amount: number | null
+          category_id: string | null
+          date: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       invoice_totals: {
         Row: {
           card_id: string | null
@@ -326,6 +425,10 @@ export type Database = {
       create_default_records: {
         Args: { p_user_id: string }
         Returns: undefined
+      }
+      generate_recurring: {
+        Args: { p_rows: Json }
+        Returns: number
       }
       replace_transactions: {
         Args: {
