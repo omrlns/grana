@@ -1,4 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import { AccountsPage } from '@/features/accounts/AccountsPage'
+import { CategoriesPage } from '@/features/categories/CategoriesPage'
+import { SettingsPage } from '@/features/settings/SettingsPage'
+import { TransactionsPage } from '@/features/transactions/TransactionsPage'
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
 import { RedirectIfAuthenticated, RequireAuth } from '@/features/auth/guards'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
@@ -23,7 +27,13 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <AppLayout />,
-        children: [{ index: true, element: <HomePage /> }],
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: 'lancamentos', element: <TransactionsPage /> },
+          { path: 'contas', element: <AccountsPage /> },
+          { path: 'categorias', element: <CategoriesPage /> },
+          { path: 'configuracoes', element: <SettingsPage /> },
+        ],
       },
     ],
   },
