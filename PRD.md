@@ -146,18 +146,19 @@ Modelo inspirado na planilha atual de controle do casal:
 ### 6.1 Sem dupla contagem no cartão
 Despesa no cartão é registrada **uma vez**, na compra. O pagamento da fatura é transferência e nunca entra em relatórios de gasto nem em orçamento: o sistema entende que pagou o que já vinha sendo lançado.
 
-Exemplo com o Nubank (fecha 18, vence 25) e mês financeiro começando no dia 26:
+Exemplo com o Nubank (fecha 18, vence 25) e mês financeiro começando no dia 1 (mês do calendário):
 
 | Compra | Valor | Fatura | Conta no "total gasto" de |
 |---|---|---|---|
-| 20/11 | R$ 40 | dezembro (vence 25/12) | **novembro** (26/10–25/11) |
-| 10/12 | R$ 60 | dezembro (vence 25/12) | **dezembro** (26/11–25/12) |
+| 20/11 | R$ 40 | dezembro (vence 25/12) | **novembro** (01/11–30/11) |
+| 10/12 | R$ 60 | dezembro (vence 25/12) | **dezembro** (01/12–31/12) |
 | 25/12 — pagamento da fatura | R$ 100 | — | **nada** (transferência Itaú/Nubank → cartão) |
 
 Total gasto: R$ 40 em novembro + R$ 60 em dezembro = R$ 100, uma vez só. A fatura que atravessa dois meses tem cada compra contada no seu próprio mês.
 
 ### 6.2 Mês financeiro e competência (opção A)
-- O mês financeiro começa no dia configurado pelo usuário (padrão do dono: dia 26) e leva o nome do mês em que termina.
+- O mês financeiro começa no dia configurado pelo usuário (1 a 28; padrão e escolha do dono: dia 1, o mês do calendário) e leva o nome do mês em que termina.
+- O mês financeiro é um só por usuário e é independente do ciclo de cada cartão: cada cartão tem o próprio fechamento e vencimento (§4.2).
 - Orçamentos e relatórios de gasto usam a **data da compra**, para qualquer forma de pagamento.
 - Parcelas: a parcela *k* conta no mês financeiro de `data da compra + (k−1) meses`.
 - A visão de **caixa** (quando o dinheiro sai) fica na tela de Faturas.

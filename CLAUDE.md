@@ -55,7 +55,7 @@ Env: copy `.env.example` to `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PU
 
 | Table | Purpose |
 |---|---|
-| `profiles` | User settings, incl. `financial_month_start_day` (1–28, default 1; owner uses 26). |
+| `profiles` | User settings, incl. `financial_month_start_day` (1–28, default 1 = calendar month; the owner uses 1). Independent from each card's closing/due cycle. |
 | `accounts` | `type`: `checking` \| `wallet` \| `credit_card` (`credit_card` and the card columns come in phase 2). Cards have `closing_day`, `due_day`, `default_payment_account_id`, optional `credit_limit`. `initial_balance`. Composite FKs `(id, user_id)` keep transactions on the owner's own accounts/categories. View `account_balances` (security_invoker) gives each balance. |
 | `categories` | `kind`: `income` \| `expense`. Name, color, icon. No subcategories. |
 | `transactions` | `type`: `income` \| `expense` \| `transfer`. `amount` (cents, positive), `date`, `account_id`, `to_account_id` (transfers), `category_id`, `payment_method` (`cash` \| `debit` \| `credit` \| `pix`), `invoice_id`, `purchase_id` + `installment_number`/`installment_count`, `recurring_id`, `shared_expense_id`. |
