@@ -18,7 +18,7 @@ GRANA is a personal finance PWA (Brazil, BRL) replacing spreadsheets, with a sha
 | `npm run build` | Typecheck + production build (with service worker). |
 | `npm run typecheck` / `npm run lint` / `npm test` | TypeScript, oxlint, Vitest. |
 | `npx supabase migration new <name>` | New migration in `supabase/migrations/`. |
-| `npx supabase db push` | Apply migrations to the linked remote project. |
+| `npx supabase db push --remote` | Apply migrations to the linked remote project (without `--remote` the CLI targets the local Docker stack). |
 | `npm run db:types` | Regenerate `src/lib/database.types.ts` (local stack). |
 
 Env: copy `.env.example` to `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`).
