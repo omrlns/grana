@@ -199,7 +199,7 @@ Não é algo frequente, mas precisa ser possível. Em todos os casos, **a mudan�
 | 0 | Setup: projeto Vite + React + TS, Supabase, autenticação, PWA, deploy. | ✅ |
 | 1 | Contas, categorias, lançamentos (receita, despesa, transferência), saldos. | ✅ |
 | 2 | Cartões, faturas, parcelamento e pagamento de fatura. | ✅ |
-| 3 | Gastos fixos, orçamentos com saldo acumulado e Home. | |
+| 3 | Gastos fixos, orçamentos com saldo acumulado e Home. | ✅ |
 | 4 | MÔNEY: espaço, convite, gastos compartilhados, acertos e saldo. | |
 | 5 | Extras: login com Google, relatórios e gráficos, importação, tags. | |
 
@@ -215,6 +215,16 @@ Notas da fase 2:
 - Parcelas: até 48. Editar ou excluir qualquer parcela altera a compra inteira.
 - Pagar fatura é uma transferência da conta para o cartão, indicando a fatura paga. Pagamento parcial é permitido; a fatura fica "Fechada"/"Vencida" até o total ser pago.
 - Status da fatura: Futura, Aberta, Fechada, Vencida, Paga.
+
+Notas da fase 3:
+- Os gastos fixos são lançados **quando o app é aberto**: o GRANA cria os lançamentos cujo dia já chegou, inclusive de meses em que o app não foi aberto, sempre com a data certa. Nunca duplica, e um lançamento gerado que for excluído não volta.
+- Gasto fixo no cartão vira uma compra à vista na fatura correspondente à data.
+- Pausar um gasto fixo pula os meses em que ficou pausado; ao retomar, o lançamento do mês ainda sai se o dia não tiver passado. Encerrar arquiva o gasto fixo. Editar vale só para os próximos lançamentos.
+- Dias que não existem no mês (ex.: 31) usam o último dia do mês.
+- O alerta do orçamento (80% e 100%) compara o gasto com o **disponível no mês**: orçamento + saldo que veio do mês anterior.
+- O saldo acumulado começa no primeiro mês com orçamento na categoria. Orçamento 0 para de orçar a categoria (o saldo que existir continua passando adiante).
+- Meses passados de orçamento não podem ser alterados.
+- O vínculo com MÔNEY (gasto fixo compartilhado) entra na fase 4.
 
 ## 9. Questões em aberto
 
