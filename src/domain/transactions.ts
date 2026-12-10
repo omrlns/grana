@@ -1,8 +1,8 @@
 import type { Cents } from './money'
 
 export type TransactionType = 'income' | 'expense' | 'transfer'
-export type PaymentMethod = 'cash' | 'debit' | 'pix'
-export type AccountType = 'checking' | 'wallet'
+export type PaymentMethod = 'cash' | 'debit' | 'pix' | 'credit'
+export type AccountType = 'checking' | 'wallet' | 'credit_card'
 
 export type LedgerEntry = {
   type: TransactionType
@@ -15,6 +15,7 @@ export type LedgerEntry = {
 export const paymentMethodsByAccountType: Record<AccountType, PaymentMethod[]> = {
   wallet: ['cash'],
   checking: ['pix', 'debit'],
+  credit_card: ['credit'],
 }
 
 export function isPaymentMethodAllowed(accountType: AccountType, method: PaymentMethod): boolean {
