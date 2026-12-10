@@ -126,7 +126,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "budgets_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       card_cycles: {
         Row: {
@@ -286,7 +294,29 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "recurring_expenses_account_id_user_id_fkey"
+            columns: ["account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "account_balances"
+            referencedColumns: ["account_id", "user_id"]
+          },
+          {
+            foreignKeyName: "recurring_expenses_account_id_user_id_fkey"
+            columns: ["account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "recurring_expenses_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       transactions: {
         Row: {
@@ -373,6 +403,13 @@ export type Database = {
             referencedColumns: ["id", "user_id"]
           },
           {
+            foreignKeyName: "transactions_recurring_fkey"
+            columns: ["recurring_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_expenses"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
             foreignKeyName: "transactions_to_account_id_user_id_fkey"
             columns: ["to_account_id", "user_id"]
             isOneToOne: false
@@ -407,7 +444,15 @@ export type Database = {
           user_id: string | null
         }
         ComputedFields: never
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "transactions_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       invoice_totals: {
         Row: {
@@ -426,10 +471,7 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
-      generate_recurring: {
-        Args: { p_rows: Json }
-        Returns: number
-      }
+      generate_recurring: { Args: { p_rows: Json }; Returns: number }
       replace_transactions: {
         Args: {
           p_delete_id?: string
@@ -449,6 +491,8 @@ export type Database = {
           invoice_month: string | null
           payment_method: Database["public"]["Enums"]["payment_method"] | null
           purchase_id: string | null
+          recurring_id: string | null
+          recurring_period: string | null
           to_account_id: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at: string
