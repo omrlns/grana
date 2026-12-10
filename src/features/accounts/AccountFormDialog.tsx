@@ -32,7 +32,8 @@ type Props = {
 function toFormValues(account?: Account): Values {
   return {
     name: account?.name ?? '',
-    type: account?.type ?? 'checking',
+    // Cards use CardFormDialog; this dialog only handles checking accounts and the wallet.
+    type: account?.type === 'wallet' ? 'wallet' : 'checking',
     color: account?.color ?? palette[0],
     initialBalance: account ? formatBRL(account.initial_balance).replace(/R\$\s?/, '') : '',
   }
@@ -79,9 +80,9 @@ export function AccountFormDialog({ open, onOpenChange, account }: Props) {
           <FieldGroup>
             <TextField {...register('name')} id="account-name" label="Nome" placeholder="Ex.: Nubank" error={errors.name} />
             <SelectField {...register('type')} id="account-type" label="Tipo" disabled={!!account}>
-              {Object.entries(accountTypeLabels).map(([value, label]) => (
+              {(['checking', 'wallet'] as const).map((value) => (
                 <NativeSelectOption key={value} value={value}>
-                  {label}
+                  {accountTypeLabels[value]}
                 </NativeSelectOption>
               ))}
             </SelectField>
