@@ -114,8 +114,7 @@ export function TransactionDialog({ open, onOpenChange, transaction, initialType
     reset,
     setValue,
     getValues,
-    getFieldState,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm<TransactionFormValues>({
     resolver: zodResolver(schema),
     defaultValues: newFormValues(initialType, preset),
@@ -175,16 +174,15 @@ export function TransactionDialog({ open, onOpenChange, transaction, initialType
 
   // Follow the suggested invoice while the user hasn't picked one; when editing, only after the
   // date or account changes (the purchase may have been moved to another invoice on purpose).
+  const invoicePicked = !!dirtyFields.invoiceMonth
+  const entryTouched = !!(dirtyFields.date || dirtyFields.accountId || dirtyFields.toAccountId || dirtyFields.type)
   useEffect(() => {
-    if (!open || !suggestedInvoice || getFieldState('invoiceMonth').isDirty) return
+    if (!open || !suggestedInvoice || invoicePicked) return
     const current = getValues('invoiceMonth')
-    const touched = ['date', 'accountId', 'toAccountId', 'type'].some(
-      (f) => getFieldState(f as keyof TransactionFormValues).isDirty,
-    )
-    if (current && transaction && !touched) return
+    if (current && transaction && !entryTouched) return
     const next = yearMonthToDate(suggestedInvoice)
     if (next !== current) setValue('invoiceMonth', next)
-  }, [open, suggestedInvoice, transaction, getFieldState, getValues, setValue])
+  }, [open, suggestedInvoice, invoicePicked, entryTouched, transaction, getValues, setValue])
 
   async function onSubmit(values: TransactionFormValues) {
     try {

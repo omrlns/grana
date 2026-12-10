@@ -4,6 +4,7 @@ import { formatDayMonthBR, todayInSaoPaulo } from '@/domain/calendar'
 import type { Account } from '@/features/accounts/api'
 import type { Category } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
+import { dateToYearMonth, formatInvoiceMonth } from '@/domain/card-cycle'
 import { paymentMethodLabels, type Transaction } from './api'
 
 type Lookups = {
@@ -50,10 +51,16 @@ function TransactionRow({ tx, lookups, onSelect }: { tx: Transaction; lookups: L
   let subtitle: string
   if (tx.type === 'transfer') {
     const to = tx.to_account_id ? lookups.accounts.get(tx.to_account_id) : undefined
-    title = tx.description || 'Transferência'
-    subtitle = `${account?.name ?? '?'} → ${to?.name ?? '?'}`
+    if (tx.invoice_month) {
+      title = tx.description || `Fatura ${to?.name ?? ''}`.trim()
+      subtitle = `${account?.name ?? '?'} → fatura de ${formatInvoiceMonth(dateToYearMonth(tx.invoice_month))}`
+    } else {
+      title = tx.description || 'Transferência'
+      subtitle = `${account?.name ?? '?'} → ${to?.name ?? '?'}`
+    }
   } else {
     title = tx.description || category?.name || 'Sem descrição'
+    if (tx.installment_count && tx.installment_count > 1) title += ` (${tx.installment_number}/${tx.installment_count})`
     const parts = [tx.description ? category?.name : undefined, account?.name, tx.payment_method && paymentMethodLabels[tx.payment_method]]
     subtitle = parts.filter(Boolean).join(' · ')
   }
