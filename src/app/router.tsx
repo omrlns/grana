@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AccountsPage } from '@/features/accounts/AccountsPage'
+import { BudgetsPage } from '@/features/budgets/BudgetsPage'
 import { CategoriesPage } from '@/features/categories/CategoriesPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { TransactionsPage } from '@/features/transactions/TransactionsPage'
@@ -10,6 +11,7 @@ import { SignInPage } from '@/features/auth/SignInPage'
 import { SignUpPage } from '@/features/auth/SignUpPage'
 import { HomePage } from '@/features/home/HomePage'
 import { InvoicesPage } from '@/features/invoices/InvoicesPage'
+import { RecurringPage } from '@/features/recurring/RecurringPage'
 import { AppLayout } from './AppLayout'
 
 export const router = createBrowserRouter([
@@ -31,7 +33,9 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <HomePage /> },
           { path: 'lancamentos', element: <TransactionsPage /> },
+          { path: 'orcamentos', element: <BudgetsPage /> },
           { path: 'faturas', element: <InvoicesPage /> },
+          { path: 'gastos-fixos', element: <RecurringPage /> },
           { path: 'contas', element: <AccountsPage /> },
           { path: 'categorias', element: <CategoriesPage /> },
           { path: 'configuracoes', element: <SettingsPage /> },

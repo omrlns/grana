@@ -1,7 +1,8 @@
-import { CreditCard, House, Landmark, List, LogOut, Plus, Settings, Shapes, type LucideIcon } from 'lucide-react'
+import { CreditCard, House, Landmark, List, LogOut, PiggyBank, Plus, Repeat, Settings, Shapes, type LucideIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { useRecurringGenerator } from '@/features/recurring/use-recurring-generator'
 import { QuickAddProvider } from '@/features/transactions/quick-add'
 import { useQuickAdd } from '@/features/transactions/quick-add-context'
 import { supabase } from '@/lib/supabase'
@@ -12,9 +13,11 @@ type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; des
 const navItems: NavItem[] = [
   { to: '/', label: 'Início', icon: House, end: true },
   { to: '/lancamentos', label: 'Lançamentos', icon: List },
+  { to: '/orcamentos', label: 'Orçamentos', icon: PiggyBank },
   { to: '/faturas', label: 'Faturas', icon: CreditCard },
-  { to: '/contas', label: 'Contas', icon: Landmark },
-  // Mobile reaches it from Configurações.
+  // Mobile reaches these from Início and Configurações.
+  { to: '/gastos-fixos', label: 'Gastos fixos', icon: Repeat, desktopOnly: true },
+  { to: '/contas', label: 'Contas', icon: Landmark, desktopOnly: true },
   { to: '/categorias', label: 'Categorias', icon: Shapes, desktopOnly: true },
 ]
 
@@ -28,6 +31,7 @@ export function AppLayout() {
 
 function Shell() {
   const { openNew } = useQuickAdd()
+  useRecurringGenerator()
 
   async function signOut() {
     const { error } = await supabase.auth.signOut()
