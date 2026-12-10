@@ -50,4 +50,11 @@ describe('isPaymentMethodAllowed', () => {
     expect(isPaymentMethodAllowed('checking', 'debit')).toBe(true)
     expect(isPaymentMethodAllowed('checking', 'cash')).toBe(false)
   })
+
+  it('credit only on credit cards, and cards only take credit', () => {
+    expect(isPaymentMethodAllowed('credit_card', 'credit')).toBe(true)
+    expect(isPaymentMethodAllowed('credit_card', 'pix')).toBe(false)
+    expect(isPaymentMethodAllowed('checking', 'credit')).toBe(false)
+    expect(isPaymentMethodAllowed('wallet', 'credit')).toBe(false)
+  })
 })
