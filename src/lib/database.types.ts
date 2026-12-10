@@ -80,7 +80,22 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "accounts_default_payment_account_fkey"
+            columns: ["default_payment_account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "account_balances"
+            referencedColumns: ["account_id", "user_id"]
+          },
+          {
+            foreignKeyName: "accounts_default_payment_account_fkey"
+            columns: ["default_payment_account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       card_cycles: {
         Row: {
@@ -111,7 +126,22 @@ export type Database = {
           starts_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "card_cycles_card_id_user_id_fkey"
+            columns: ["card_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "account_balances"
+            referencedColumns: ["account_id", "user_id"]
+          },
+          {
+            foreignKeyName: "card_cycles_card_id_user_id_fkey"
+            columns: ["card_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       categories: {
         Row: {
@@ -298,8 +328,35 @@ export type Database = {
         Returns: undefined
       }
       replace_transactions: {
-        Args: { p_delete_id?: string; p_delete_purchase_id?: string; p_rows: Json }
-        Returns: Database["public"]["Tables"]["transactions"]["Row"][]
+        Args: {
+          p_delete_id?: string
+          p_delete_purchase_id?: string
+          p_rows: Json
+        }
+        Returns: {
+          account_id: string
+          amount: number
+          category_id: string | null
+          created_at: string
+          date: string
+          description: string
+          id: string
+          installment_count: number | null
+          installment_number: number | null
+          invoice_month: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          purchase_id: string | null
+          to_account_id: string | null
+          type: Database["public"]["Enums"]["transaction_type"]
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "transactions"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       save_card: {
         Args: {
@@ -312,7 +369,25 @@ export type Database = {
           p_id?: string
           p_name: string
         }
-        Returns: Database["public"]["Tables"]["accounts"]["Row"]
+        Returns: {
+          archived_at: string | null
+          color: string
+          created_at: string
+          credit_limit: number | null
+          default_payment_account_id: string | null
+          id: string
+          initial_balance: number
+          name: string
+          type: Database["public"]["Enums"]["account_type"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "accounts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {
