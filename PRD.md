@@ -200,7 +200,7 @@ Não é algo frequente, mas precisa ser possível. Em todos os casos, **a mudan�
 | 1 | Contas, categorias, lançamentos (receita, despesa, transferência), saldos. | ✅ |
 | 2 | Cartões, faturas, parcelamento e pagamento de fatura. | ✅ |
 | 3 | Gastos fixos, orçamentos com saldo acumulado e Home. | ✅ |
-| 4 | MÔNEY: espaço, convite, gastos compartilhados, acertos e saldo. | |
+| 4 | MÔNEY: espaço, convite, gastos compartilhados, acertos e saldo. | ✅ |
 | 5 | Extras: login com Google, relatórios e gráficos, importação, tags. | |
 
 Notas da fase 1:
@@ -226,6 +226,20 @@ Notas da fase 3:
 - Meses passados de orçamento não podem ser alterados.
 - O vínculo com MÔNEY (gasto fixo compartilhado) entra na fase 4.
 
+Notas da fase 4:
+- **Convite sem e-mail automático:** quem cria o espaço informa o e-mail da outra pessoa e recebe uma mensagem com o link para mandar (WhatsApp ou copiar). O convite aparece quando ela entra no GRANA com aquele e-mail. Cada espaço tem no máximo duas pessoas, e cada pessoa participa de um espaço só.
+- **Qualquer um lança** e escolhe quem pagou. Cada membro tem uma **conta padrão do MÔNEY** (conta corrente ou carteira): quando o outro lança um gasto que eu paguei (ou um acerto que eu recebi), o dinheiro sai (ou entra) nessa conta. Depois, no meu lançamento, posso trocar a conta, ou pagar com cartão.
+- Quando eu mesmo lanço o que paguei, escolho a conta ou o cartão na hora (no cartão, compra à vista, na fatura da data). Acertos não usam cartão.
+- Cada pessoa tem uma conta interna **MÔNEY**, cujo saldo é o saldo do casal (positivo = o outro me deve). Ela não aparece em "Saldo nas contas" nem nos formulários.
+  - Quem pagou: a conta (ou o cartão) perde o total, que vai para a conta MÔNEY.
+  - Cada um: a sua parte sai da conta MÔNEY como despesa, na sua categoria. É só ela que conta no orçamento.
+  - Acerto: quem pagou manda da conta para a MÔNEY, e quem recebeu tira da MÔNEY para a conta.
+- Os lançamentos do MÔNEY aparecem nos Lançamentos de cada um. Ali só dá para trocar a conta/cartão e a categoria; valor, data e divisão mudam no MÔNEY, e o que for mudado vale para os dois.
+- A categoria escolhida por quem lançou vale para os dois, associada pelo nome (criada para o outro, se não existir). Cada um pode trocar a categoria da sua parte depois.
+- Divisão meio a meio por padrão; com valor ímpar, o centavo a mais fica com quem pagou. "Outra divisão" define a minha parte, e o outro fica com o resto.
+- Gasto fixo compartilhado: entra todo mês no MÔNEY, meio a meio, pago por quem o cadastrou, com a conta ou o cartão do gasto fixo.
+- Ainda não há como sair de um espaço ou trocar a outra pessoa.
+
 ## 9. Questões em aberto
 
 Nenhuma no momento. Decisões já tomadas:
@@ -234,3 +248,5 @@ Nenhuma no momento. Decisões já tomadas:
 - Mudança no valor do orçamento → vale do mês atual em diante (§4.4).
 - Limite do cartão → entra no MVP (§4.2).
 - Mudança do dia de início do mês financeiro ou das datas do cartão → vale só para os próximos meses/faturas (§6.6).
+- Convite do MÔNEY → sem e-mail automático; link compartilhado pelo próprio usuário (fase 4).
+- Quem lança no MÔNEY → qualquer um dos dois; a conta de quem pagou é a conta padrão dele no MÔNEY, que ele pode trocar no próprio lançamento (fase 4).
