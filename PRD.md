@@ -32,7 +32,7 @@ O uso começa do zero, sem importar histórico das planilhas.
 | **Categoria** | Classificação do lançamento (Mercado, Lazer, Estudos, Salário…). Sem subcategorias. |
 | **Fatura** | Agrupamento das compras de um cartão entre dois fechamentos, com uma data de vencimento. |
 | **Mês financeiro** | Período usado em orçamentos e relatórios. Começa num dia configurável (ex.: dia 26) e leva o nome do mês em que termina. Ex.: 26/11 a 25/12 = **dezembro**. |
-| **Gasto fixo** | Despesa recorrente de valor e dia fixos, gerada automaticamente todo mês. |
+| **Gasto fixo** | Despesa recorrente de valor e dia fixos, gerada automaticamente todo mês ou a cada N meses (2, 3, 6 ou 12). |
 | **Orçamento** | Limite mensal de gasto por categoria, com saldo acumulado entre meses. |
 | **Espaço MÔNEY** | Área compartilhada entre duas pessoas para dividir gastos. |
 
@@ -64,10 +64,10 @@ O uso começa do zero, sem importar histórico das planilhas.
 
 ### 4.3 Gastos fixos
 
-- Cadastro: descrição, valor, dia do mês, categoria, conta e forma de pagamento.
-- O sistema gera o lançamento automaticamente no dia, todo mês, sem duplicar.
+- Cadastro: descrição, valor, dia do mês, categoria, conta, forma de pagamento e **repetição**: todo mês, a cada 2, 3 ou 6 meses, ou todo ano (ex.: plano família pago duas vezes por ano).
+- O sistema gera o lançamento automaticamente no dia, nos meses da repetição (contados a partir do mês de início), sem duplicar.
 - Pode ser pausado ou encerrado sem afetar os lançamentos já gerados.
-- Tela com a lista de gastos fixos e o **total fixo mensal**.
+- Tela com a lista de gastos fixos e o **total fixo mensal** (gastos que não são mensais entram pela média por mês: valor ÷ N).
 - Um gasto fixo pode ser marcado como **compartilhado no MÔNEY** (ex.: plano do iCloud).
 
 ### 4.4 Orçamentos
@@ -240,6 +240,11 @@ Notas da fase 4:
 - Gasto fixo compartilhado: entra todo mês no MÔNEY, meio a meio, pago por quem o cadastrou, com a conta ou o cartão do gasto fixo.
 - Ainda não há como sair de um espaço ou trocar a outra pessoa.
 
+Gastos fixos a cada N meses (depois da fase 4):
+- Repetição: todo mês, a cada 2, 3 ou 6 meses, ou todo ano. Os meses do lançamento são contados a partir do mês de início.
+- Ao editar um gasto fixo que não é mensal, escolhe-se o mês do **próximo lançamento**. Mudar a repetição ou esse mês vale só daqui para a frente: nada já lançado ou já passado é lançado de novo.
+- No orçamento, o gasto entra inteiro no mês em que é lançado. O card da Início mostra só os gastos fixos que caem no mês.
+
 ## 9. Questões em aberto
 
 Nenhuma no momento. Decisões já tomadas:
@@ -250,3 +255,4 @@ Nenhuma no momento. Decisões já tomadas:
 - Mudança do dia de início do mês financeiro ou das datas do cartão → vale só para os próximos meses/faturas (§6.6).
 - Convite do MÔNEY → sem e-mail automático; link compartilhado pelo próprio usuário (fase 4).
 - Quem lança no MÔNEY → qualquer um dos dois; a conta de quem pagou é a conta padrão dele no MÔNEY, que ele pode trocar no próprio lançamento (fase 4).
+- Gastos semestrais/anuais → gasto fixo com repetição a cada N meses; no orçamento, entra inteiro no mês do lançamento (§4.3).
