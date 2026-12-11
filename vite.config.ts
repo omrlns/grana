@@ -18,7 +18,7 @@ export default defineConfig({
         description: 'Gestão financeira pessoal',
         lang: 'pt-BR',
         theme_color: '#0f766e',
-        background_color: '#ffffff',
+        background_color: '#111827',
         display: 'standalone',
         start_url: '/',
         icons: [
