@@ -257,6 +257,7 @@ export type Database = {
           generated_through: string | null
           id: string
           payment_method: Database["public"]["Enums"]["payment_method"]
+          space_id: string | null
           starts_at: string
           updated_at: string
           user_id: string
@@ -274,6 +275,7 @@ export type Database = {
           generated_through?: string | null
           id?: string
           payment_method: Database["public"]["Enums"]["payment_method"]
+          space_id?: string | null
           starts_at: string
           updated_at?: string
           user_id?: string
@@ -290,6 +292,7 @@ export type Database = {
           generated_through?: string | null
           id?: string
           payment_method?: Database["public"]["Enums"]["payment_method"]
+          space_id?: string | null
           starts_at?: string
           updated_at?: string
           user_id?: string
@@ -318,6 +321,161 @@ export type Database = {
           },
         ]
       }
+      shared_expenses: {
+        Row: {
+          category_name: string | null
+          created_at: string
+          created_by: string
+          date: string
+          description: string
+          id: string
+          kind: Database["public"]["Enums"]["shared_kind"]
+          paid_by: string
+          recurring_id: string | null
+          recurring_period: string | null
+          space_id: string
+          total: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_name?: string | null
+          created_at?: string
+          created_by?: string
+          date: string
+          description?: string
+          id?: string
+          kind: Database["public"]["Enums"]["shared_kind"]
+          paid_by: string
+          recurring_id?: string | null
+          recurring_period?: string | null
+          space_id: string
+          total: number
+          updated_at?: string
+        }
+        Update: {
+          category_name?: string | null
+          created_at?: string
+          created_by?: string
+          date?: string
+          description?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["shared_kind"]
+          paid_by?: string
+          recurring_id?: string | null
+          recurring_period?: string | null
+          space_id?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      shared_expense_shares: {
+        Row: {
+          amount: number
+          category_id: string | null
+          shared_expense_id: string
+          space_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category_id?: string | null
+          shared_expense_id: string
+          space_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category_id?: string | null
+          shared_expense_id?: string
+          space_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      space_invites: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          id: string
+          invited_by: string
+          invited_by_name: string
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          invited_by?: string
+          invited_by_name: string
+          space_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          invited_by?: string
+          invited_by_name?: string
+          space_id?: string
+        }
+        Relationships: []
+      }
+      space_members: {
+        Row: {
+          default_account_id: string
+          display_name: string
+          joined_at: string
+          money_account_id: string
+          space_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          default_account_id: string
+          display_name: string
+          joined_at?: string
+          money_account_id: string
+          space_id: string
+          user_id: string
+        }
+        Update: {
+          default_account_id?: string
+          display_name?: string
+          joined_at?: string
+          money_account_id?: string
+          space_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      spaces: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           account_id: string
@@ -334,6 +492,7 @@ export type Database = {
           purchase_id: string | null
           recurring_id: string | null
           recurring_period: string | null
+          shared_expense_id: string | null
           to_account_id: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at: string
@@ -355,6 +514,7 @@ export type Database = {
           purchase_id?: string | null
           recurring_id?: string | null
           recurring_period?: string | null
+          shared_expense_id?: string | null
           to_account_id?: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
@@ -375,6 +535,7 @@ export type Database = {
           purchase_id?: string | null
           recurring_id?: string | null
           recurring_period?: string | null
+          shared_expense_id?: string | null
           to_account_id?: string | null
           type?: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
@@ -467,11 +628,25 @@ export type Database = {
       }
     }
     Functions: {
+      accept_space_invite: {
+        Args: { p_default_account_id: string; p_display_name: string; p_invite_id: string }
+        Returns: string
+      }
       create_default_records: {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      create_space: {
+        Args: { p_default_account_id: string; p_display_name: string }
+        Returns: string
+      }
+      delete_shared_expense: { Args: { p_id: string }; Returns: undefined }
       generate_recurring: { Args: { p_rows: Json }; Returns: number }
+      invite_to_space: {
+        Args: { p_email: string }
+        Returns: Database["public"]["Tables"]["space_invites"]["Row"]
+      }
+      is_space_member: { Args: { p_space_id: string }; Returns: boolean }
       replace_transactions: {
         Args: {
           p_delete_id?: string
@@ -504,6 +679,23 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      save_shared_expense: {
+        Args: {
+          p_category_id?: string
+          p_date: string
+          p_description: string
+          p_id?: string
+          p_kind: Database["public"]["Enums"]["shared_kind"]
+          p_my_account_id?: string
+          p_my_invoice_month?: string
+          p_paid_by: string
+          p_recurring_id?: string
+          p_recurring_period?: string
+          p_shares?: Json
+          p_total: number
+        }
+        Returns: string
       }
       save_card: {
         Args: {
@@ -538,9 +730,10 @@ export type Database = {
       }
     }
     Enums: {
-      account_type: "checking" | "wallet" | "credit_card"
+      account_type: "checking" | "wallet" | "credit_card" | "shared"
       category_kind: "income" | "expense"
-      payment_method: "cash" | "debit" | "pix" | "credit"
+      payment_method: "cash" | "debit" | "pix" | "credit" | "shared"
+      shared_kind: "expense" | "settlement"
       transaction_type: "income" | "expense" | "transfer"
     }
     CompositeTypes: {
@@ -672,9 +865,10 @@ export const Constants = {
   },
   public: {
     Enums: {
-      account_type: ["checking", "wallet", "credit_card"],
+      account_type: ["checking", "wallet", "credit_card", "shared"],
       category_kind: ["income", "expense"],
-      payment_method: ["cash", "debit", "pix", "credit"],
+      payment_method: ["cash", "debit", "pix", "credit", "shared"],
+      shared_kind: ["expense", "settlement"],
       transaction_type: ["income", "expense", "transfer"],
     },
   },
