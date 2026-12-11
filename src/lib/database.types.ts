@@ -319,6 +319,60 @@ export type Database = {
             referencedRelation: "categories"
             referencedColumns: ["id", "user_id"]
           },
+          {
+            foreignKeyName: "recurring_expenses_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shared_expense_shares: {
+        Row: {
+          amount: number
+          category_id: string | null
+          shared_expense_id: string
+          space_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category_id?: string | null
+          shared_expense_id: string
+          space_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category_id?: string | null
+          shared_expense_id?: string
+          space_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_expense_shares_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "shared_expense_shares_shared_expense_id_fkey"
+            columns: ["shared_expense_id"]
+            isOneToOne: false
+            referencedRelation: "shared_expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shared_expense_shares_space_id_user_id_fkey"
+            columns: ["space_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "space_members"
+            referencedColumns: ["space_id", "user_id"]
+          },
         ]
       }
       shared_expenses: {
@@ -368,32 +422,29 @@ export type Database = {
           total?: number
           updated_at?: string
         }
-        Relationships: []
-      }
-      shared_expense_shares: {
-        Row: {
-          amount: number
-          category_id: string | null
-          shared_expense_id: string
-          space_id: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          category_id?: string | null
-          shared_expense_id: string
-          space_id: string
-          user_id: string
-        }
-        Update: {
-          amount?: number
-          category_id?: string | null
-          shared_expense_id?: string
-          space_id?: string
-          user_id?: string
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "shared_expenses_recurring_id_fkey"
+            columns: ["recurring_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shared_expenses_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shared_expenses_space_id_paid_by_fkey"
+            columns: ["space_id", "paid_by"]
+            isOneToOne: false
+            referencedRelation: "space_members"
+            referencedColumns: ["space_id", "user_id"]
+          },
+        ]
       }
       space_invites: {
         Row: {
@@ -424,7 +475,15 @@ export type Database = {
           invited_by_name?: string
           space_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "space_invites_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       space_members: {
         Row: {
@@ -452,7 +511,43 @@ export type Database = {
           space_id?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "space_members_default_account_id_user_id_fkey"
+            columns: ["default_account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "account_balances"
+            referencedColumns: ["account_id", "user_id"]
+          },
+          {
+            foreignKeyName: "space_members_default_account_id_user_id_fkey"
+            columns: ["default_account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "space_members_money_account_id_user_id_fkey"
+            columns: ["money_account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "account_balances"
+            referencedColumns: ["account_id", "user_id"]
+          },
+          {
+            foreignKeyName: "space_members_money_account_id_user_id_fkey"
+            columns: ["money_account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "space_members_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       spaces: {
         Row: {
@@ -571,6 +666,13 @@ export type Database = {
             referencedColumns: ["id", "user_id"]
           },
           {
+            foreignKeyName: "transactions_shared_expense_id_fkey"
+            columns: ["shared_expense_id"]
+            isOneToOne: false
+            referencedRelation: "shared_expenses"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "transactions_to_account_id_user_id_fkey"
             columns: ["to_account_id", "user_id"]
             isOneToOne: false
@@ -629,7 +731,20 @@ export type Database = {
     }
     Functions: {
       accept_space_invite: {
-        Args: { p_default_account_id: string; p_display_name: string; p_invite_id: string }
+        Args: {
+          p_default_account_id: string
+          p_display_name: string
+          p_invite_id: string
+        }
+        Returns: string
+      }
+      category_for_member: {
+        Args: {
+          p_color: string
+          p_icon: string
+          p_name: string
+          p_user_id: string
+        }
         Returns: string
       }
       create_default_records: {
@@ -641,10 +756,26 @@ export type Database = {
         Returns: string
       }
       delete_shared_expense: { Args: { p_id: string }; Returns: undefined }
+      ensure_money_account: { Args: { p_user_id: string }; Returns: string }
       generate_recurring: { Args: { p_rows: Json }; Returns: number }
+      in_shared_sync: { Args: Record<PropertyKey, never>; Returns: boolean }
       invite_to_space: {
         Args: { p_email: string }
-        Returns: Database["public"]["Tables"]["space_invites"]["Row"]
+        Returns: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          id: string
+          invited_by: string
+          invited_by_name: string
+          space_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "space_invites"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       is_space_member: { Args: { p_space_id: string }; Returns: boolean }
       replace_transactions: {
@@ -668,6 +799,7 @@ export type Database = {
           purchase_id: string | null
           recurring_id: string | null
           recurring_period: string | null
+          shared_expense_id: string | null
           to_account_id: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at: string
@@ -679,23 +811,6 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
-      }
-      save_shared_expense: {
-        Args: {
-          p_category_id?: string
-          p_date: string
-          p_description: string
-          p_id?: string
-          p_kind: Database["public"]["Enums"]["shared_kind"]
-          p_my_account_id?: string
-          p_my_invoice_month?: string
-          p_paid_by: string
-          p_recurring_id?: string
-          p_recurring_period?: string
-          p_shares?: Json
-          p_total: number
-        }
-        Returns: string
       }
       save_card: {
         Args: {
@@ -727,6 +842,31 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      save_shared_expense: {
+        Args: {
+          p_category_id?: string
+          p_date: string
+          p_description: string
+          p_id?: string
+          p_kind: Database["public"]["Enums"]["shared_kind"]
+          p_my_account_id?: string
+          p_my_invoice_month?: string
+          p_paid_by: string
+          p_recurring_id?: string
+          p_recurring_period?: string
+          p_shares?: Json
+          p_total: number
+        }
+        Returns: string
+      }
+      sync_shared_ledger: {
+        Args: {
+          p_id: string
+          p_my_account_id: string
+          p_my_invoice_month: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
