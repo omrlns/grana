@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { NativeSelectOption } from '@/components/ui/native-select'
 import { addMonths, todayInSaoPaulo } from '@/domain/calendar'
-import { cycleForMonth, formatInvoiceMonth, invoiceMonthOf, yearMonthToDate } from '@/domain/card-cycle'
+import { cycleForMonth, dateToYearMonth, formatInvoiceMonth, invoiceMonthOf, yearMonthToDate } from '@/domain/card-cycle'
 import { formatBRL, parseBRL } from '@/domain/money'
 import { dbErrorMessage } from '@/lib/db-errors'
 import { useAccounts, useCardCycles, useSaveCard, type Account } from './api'
@@ -49,10 +49,15 @@ export function CardFormDialog({ open, onOpenChange, card }: Props) {
   const cycles = card ? cyclesByCard?.get(card.id) : undefined
   const openInvoice = cycles ? invoiceMonthOf(today, cycles) : undefined
   const current = cycles && openInvoice ? cycleForMonth(cycles, openInvoice) : undefined
+  // Primitive keys: openInvoice is a new object on every render, and unstable defaults would make
+  // the effect below reset the form on each render, undoing whatever the user picks.
+  const openInvoiceKey = openInvoice ? yearMonthToDate(openInvoice) : undefined
+  const currentClosingDay = current?.closingDay
+  const currentDueDay = current?.dueDay
   // The open invoice keeps its dates (PRD §6.6): changes apply from the next one on.
   const startOptions = useMemo(
-    () => (openInvoice ? Array.from({ length: 6 }, (_, i) => addMonths(openInvoice, i + 1)) : []),
-    [openInvoice],
+    () => (openInvoiceKey ? Array.from({ length: 6 }, (_, i) => addMonths(dateToYearMonth(openInvoiceKey), i + 1)) : []),
+    [openInvoiceKey],
   )
 
   const defaults = useMemo<Values>(
@@ -60,12 +65,12 @@ export function CardFormDialog({ open, onOpenChange, card }: Props) {
       name: card?.name ?? '',
       color: card?.color ?? palette[8],
       creditLimit: card?.credit_limit != null ? formatBRL(card.credit_limit).replace(/R\$\s?/, '') : '',
-      closingDay: current ? String(current.closingDay) : '',
-      dueDay: current ? String(current.dueDay) : '',
+      closingDay: currentClosingDay != null ? String(currentClosingDay) : '',
+      dueDay: currentDueDay != null ? String(currentDueDay) : '',
       defaultPaymentAccountId: card?.default_payment_account_id ?? '',
       cycleStartsAt: startOptions[0] ? yearMonthToDate(startOptions[0]) : FIRST_CYCLE,
     }),
-    [card, current, startOptions],
+    [card, currentClosingDay, currentDueDay, startOptions],
   )
 
   const {
