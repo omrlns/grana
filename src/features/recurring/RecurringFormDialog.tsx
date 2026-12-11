@@ -12,7 +12,7 @@ import { NativeSelectOption } from '@/components/ui/native-select'
 import { addMonths, formatDateBR, todayInSaoPaulo } from '@/domain/calendar'
 import { dateToYearMonth, formatInvoiceMonth, yearMonthToDate } from '@/domain/card-cycle'
 import { parseBRL } from '@/domain/money'
-import { defaultStartMonth, occurrenceDate } from '@/domain/recurring'
+import { defaultStartMonth, firstOpenMonth, occurrenceDate, RECURRING_INTERVALS } from '@/domain/recurring'
 import { isPaymentMethodAllowed, paymentMethodsByAccountType, type PaymentMethod } from '@/domain/transactions'
 import { isShared, useAccounts } from '@/features/accounts/api'
 import { useCategories } from '@/features/categories/api'
@@ -20,7 +20,7 @@ import { amountText } from '@/features/transactions/form'
 import { paymentMethodLabels } from '@/features/transactions/api'
 import { dbErrorMessage } from '@/lib/db-errors'
 import { useSpace } from '@/features/money/api'
-import { useSaveRecurring, type Recurring } from './api'
+import { intervalLabels, upcomingMonth, useSaveRecurring, type Recurring } from './api'
 
 const schema = z.object({
   description: z.string().trim().min(1, 'Informe a descrição').max(200, 'Máximo de 200 caracteres'),
@@ -29,7 +29,10 @@ const schema = z.object({
   categoryId: z.string().min(1, 'Escolha a categoria'),
   accountId: z.string().min(1, 'Escolha a conta'),
   paymentMethod: z.string().min(1, 'Escolha a forma de pagamento'),
+  intervalMonths: z.string(),
   startsAt: z.string(),
+  /** Editing a non-monthly expense: month of its next occurrence. */
+  nextMonth: z.string(),
   shared: z.boolean(),
 })
 type Values = z.infer<typeof schema>
@@ -44,6 +47,8 @@ function toFormValues(r?: Recurring): Values {
   const today = todayInSaoPaulo()
   const day = r?.day ?? Number(today.slice(8, 10))
   return {
+    intervalMonths: String(r?.interval_months ?? 1),
+    nextMonth: r ? yearMonthToDate(upcomingMonth(r, today)) : '',
     description: r?.description ?? '',
     amount: r ? amountText(r.amount) : '',
     day: String(day),
@@ -76,7 +81,8 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
     if (open) reset(toFormValues(recurring))
   }, [open, recurring, reset])
 
-  const [day, accountId, startsAt] = useWatch({ control, name: ['day', 'accountId', 'startsAt'] })
+  const [day, accountId, startsAt, intervalText] = useWatch({ control, name: ['day', 'accountId', 'startsAt', 'intervalMonths'] })
+  const interval = Number(intervalText) || 1
   const accountOptions = accounts.filter((a) => !isShared(a) && (!a.archived_at || a.id === recurring?.account_id))
   const account = accountOptions.find((a) => a.id === accountId)
   const categoryOptions = categories.filter(
@@ -99,11 +105,22 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
     if (open && !recurring && !startPicked) setValue('startsAt', suggestedStart)
   }, [open, recurring, startPicked, suggestedStart, setValue])
 
-  const startOptions = [-1, 0, 1, 2, 3].map((d) => yearMonthToDate(addMonths(dateToYearMonth(suggestedStart), d)))
+  // A whole interval of choices, so a twice-a-year expense can start in any of the next 6 months.
+  const startOptions = Array.from({ length: Math.max(4, interval) + 1 }, (_, i) =>
+    yearMonthToDate(addMonths(dateToYearMonth(suggestedStart), i - 1)),
+  )
   const firstDate = occurrenceDate(Number(day), dateToYearMonth(startsAt || suggestedStart))
 
+  // Editing: the schedule changes only from now on (nothing generated or past comes back).
+  const firstOpen = recurring
+    ? firstOpenMonth(Number(day), today, recurring.generated_through ? dateToYearMonth(recurring.generated_through) : null)
+    : undefined
+  const nextOptions = firstOpen ? Array.from({ length: interval }, (_, i) => yearMonthToDate(addMonths(firstOpen, i))) : []
+
   async function onSubmit(values: Values) {
+    const intervalMonths = Number(values.intervalMonths)
     const payload = {
+      interval_months: intervalMonths,
       description: values.description.trim(),
       amount: parseBRL(values.amount)!,
       day: Number(values.day),
@@ -113,8 +130,22 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
       space_id: values.shared && space?.me ? space.me.space_id : null,
     }
     try {
-      if (recurring) await save.mutateAsync({ id: recurring.id, ...payload })
-      else await save.mutateAsync({ ...payload, starts_at: values.startsAt })
+      if (recurring) {
+        const intervalChanged = intervalMonths !== recurring.interval_months
+        // After an interval change the old choice may be off the list; the select then shows the first option.
+        const nextMonth = nextOptions.includes(values.nextMonth) ? values.nextMonth : nextOptions[0]
+        const nextChanged = intervalMonths > 1 && nextMonth !== yearMonthToDate(upcomingMonth(recurring, today))
+        // A new schedule: anchor the series on the chosen month and skip everything before it.
+        const next = intervalMonths > 1 ? dateToYearMonth(nextMonth) : firstOpen!
+        const schedule =
+          intervalChanged || nextChanged
+            ? {
+                ...(intervalMonths > 1 ? { starts_at: yearMonthToDate(next) } : {}),
+                generated_through: yearMonthToDate(addMonths(next, -1)),
+              }
+            : {}
+        await save.mutateAsync({ id: recurring.id, ...payload, ...schedule })
+      } else await save.mutateAsync({ ...payload, starts_at: values.startsAt })
       toast.success(recurring ? 'Gasto fixo atualizado. Vale para os próximos meses.' : 'Gasto fixo criado.')
       onOpenChange(false)
     } catch (error) {
@@ -130,7 +161,7 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
           <DialogDescription>
             {recurring
               ? 'As mudanças valem para os próximos lançamentos; os já criados não mudam.'
-              : 'O GRANA lança este gasto sozinho, todo mês, no dia escolhido.'}
+              : 'O GRANA lança este gasto sozinho, no dia escolhido.'}
           </DialogDescription>
         </DialogHeader>
         <form id="recurring-form" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -161,6 +192,27 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
                 ))}
               </SelectField>
             </div>
+            <SelectField {...register('intervalMonths')} id="recurring-interval" label="Repete">
+              {RECURRING_INTERVALS.map((n) => (
+                <NativeSelectOption key={n} value={String(n)}>
+                  {intervalLabels[n]}
+                </NativeSelectOption>
+              ))}
+            </SelectField>
+            {recurring && interval > 1 && (
+              <SelectField
+                {...register('nextMonth')}
+                id="recurring-next"
+                label="Próximo lançamento em"
+                description={`Depois, ${intervalLabels[interval].toLowerCase()} a partir dele.`}
+              >
+                {nextOptions.map((m) => (
+                  <NativeSelectOption key={m} value={m}>
+                    {formatInvoiceMonth(dateToYearMonth(m))}
+                  </NativeSelectOption>
+                ))}
+              </SelectField>
+            )}
             <SelectField {...register('categoryId')} id="recurring-category" label="Categoria" error={errors.categoryId}>
               <NativeSelectOption value="">Escolha…</NativeSelectOption>
               {categoryOptions.map((c) => (
@@ -195,7 +247,7 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
                 <span>
                   <span className="block font-medium">Compartilhar no MÔNEY</span>
                   <span className="block text-muted-foreground">
-                    Todo mês entra como gasto do casal, meio a meio com {space?.partner?.display_name ?? 'a outra pessoa'}, pago por você.
+                    Cada lançamento entra como gasto do casal, meio a meio com {space?.partner?.display_name ?? 'a outra pessoa'}, pago por você.
                   </span>
                 </span>
               </label>

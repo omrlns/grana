@@ -23,13 +23,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
+import { todayInSaoPaulo } from '@/domain/calendar'
+import { formatInvoiceMonth } from '@/domain/card-cycle'
 import { monthlyRecurringTotal } from '@/domain/recurring'
 import { useAccounts } from '@/features/accounts/api'
 import { useCategories } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { paymentMethodLabels } from '@/features/transactions/api'
 import { dbErrorMessage } from '@/lib/db-errors'
-import { useRecurring, useSetRecurringState, type Recurring } from './api'
+import { intervalLabels, upcomingMonth, useRecurring, useSetRecurringState, type Recurring } from './api'
 import { RecurringFormDialog } from './RecurringFormDialog'
 
 export function RecurringPage() {
@@ -44,7 +46,11 @@ export function RecurringPage() {
 
   const current = recurring.filter((r) => !r.archived_at)
   const ended = recurring.filter((r) => r.archived_at)
-  const total = monthlyRecurringTotal(recurring.map((r) => ({ amount: r.amount, active: r.active, archived: !!r.archived_at })))
+  const total = monthlyRecurringTotal(
+    recurring.map((r) => ({ amount: r.amount, active: r.active, archived: !!r.archived_at, intervalMonths: r.interval_months })),
+  )
+  const hasSpaced = current.some((r) => r.interval_months > 1)
+  const today = todayInSaoPaulo()
   const accountName = new Map(accounts.map((a) => [a.id, a.name]))
   const categoryById = new Map(categories.map((c) => [c.id, c]))
 
@@ -71,7 +77,10 @@ export function RecurringPage() {
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{r.description}</p>
             <p className="truncate text-xs text-muted-foreground">
-              Dia {r.day} · {accountName.get(r.account_id) ?? '?'} · {paymentMethodLabels[r.payment_method]}
+              Dia {r.day}
+              {r.interval_months > 1 && ` · ${intervalLabels[r.interval_months].toLowerCase()}`}
+              {r.interval_months > 1 && r.active && !r.archived_at && ` · próximo em ${formatInvoiceMonth(upcomingMonth(r, today))}`} ·{' '}
+              {accountName.get(r.account_id) ?? '?'} · {paymentMethodLabels[r.payment_method]}
             </p>
           </div>
           {r.space_id && <Badge variant="outline">MÔNEY</Badge>}
@@ -113,7 +122,7 @@ export function RecurringPage() {
     <div className="flex flex-col gap-4">
       <PageHeader
         title="Gastos fixos"
-        description="Lançados sozinhos todo mês, no dia escolhido"
+        description="Lançados sozinhos no dia escolhido"
         actions={
           <Button onClick={() => openForm()}>
             <Plus />
@@ -128,6 +137,7 @@ export function RecurringPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? <Skeleton className="h-8 w-40" /> : <Money cents={total} className="text-3xl font-semibold" />}
+          {hasSpaced && <p className="mt-1 text-xs text-muted-foreground">Gastos que não são mensais entram pela média por mês.</p>}
         </CardContent>
       </Card>
 

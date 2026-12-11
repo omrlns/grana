@@ -31,6 +31,7 @@ export function useRecurringGenerator() {
       if (r.payment_method === 'credit' && !cardCycles?.length) return []
       const schedule = {
         day: r.day,
+        intervalMonths: r.interval_months,
         startsAt: dateToYearMonth(r.starts_at),
         generatedThrough: r.generated_through ? dateToYearMonth(r.generated_through) : null,
       }

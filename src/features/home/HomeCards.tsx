@@ -7,7 +7,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { formatDateBR, todayInSaoPaulo } from '@/domain/calendar'
 import { compareYearMonth, dateToYearMonth } from '@/domain/card-cycle'
 import type { FinancialMonth } from '@/domain/financial-month'
-import { monthlyRecurringTotal, occurrenceDate } from '@/domain/recurring'
+import { occurrenceDate, occursIn } from '@/domain/recurring'
 import { BudgetBar } from '@/features/budgets/BudgetBar'
 import { useBudgetOverview } from '@/features/budgets/use-budget-overview'
 import { InvoiceStatusBadge } from '@/features/invoices/InvoiceStatusBadge'
@@ -106,8 +106,11 @@ export function RecurringCard() {
   if (isLoading) return null
   const today = todayInSaoPaulo()
   const thisMonth = dateToYearMonth(today)
-  const active = recurring.filter((r) => r.active && !r.archived_at && compareYearMonth(dateToYearMonth(r.starts_at), thisMonth) <= 0)
-  const total = monthlyRecurringTotal(recurring.map((r) => ({ amount: r.amount, active: r.active, archived: !!r.archived_at })))
+  // Only the ones with an occurrence this month (twice-a-year expenses show up in their months).
+  const active = recurring.filter(
+    (r) => r.active && !r.archived_at && occursIn({ startsAt: dateToYearMonth(r.starts_at), intervalMonths: r.interval_months }, thisMonth),
+  )
+  const total = active.reduce((sum, r) => sum + r.amount, 0)
   return (
     <SummaryCard
       label="Gastos fixos do mês"
@@ -116,7 +119,11 @@ export function RecurringCard() {
       linkLabel="Gastos fixos"
     >
       {active.length === 0 ? (
-        <p className="text-muted-foreground">Cadastre aluguel, contas e assinaturas para lançar sozinho.</p>
+        <p className="text-muted-foreground">
+          {recurring.some((r) => r.active && !r.archived_at)
+            ? 'Nenhum gasto fixo neste mês.'
+            : 'Cadastre aluguel, contas e assinaturas para lançar sozinho.'}
+        </p>
       ) : (
         active.slice(0, 5).map((r) => {
           const done = !!r.generated_through && compareYearMonth(dateToYearMonth(r.generated_through), thisMonth) >= 0
