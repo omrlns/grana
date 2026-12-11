@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { TransactionType } from '@/domain/transactions'
+import { SharedTransactionDialog } from '@/features/money/SharedTransactionDialog'
 import type { Transaction } from './api'
 import { QuickAddContext, type TransactionPreset } from './quick-add-context'
 import { TransactionDialog } from './TransactionDialog'
@@ -10,6 +11,8 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
   const [transaction, setTransaction] = useState<Transaction | undefined>()
   const [initialType, setInitialType] = useState<TransactionType>('expense')
   const [preset, setPreset] = useState<TransactionPreset | undefined>()
+  // Rows mirrored from MÔNEY open a reduced dialog: the rest is edited in MÔNEY.
+  const [shared, setShared] = useState<Transaction | undefined>()
 
   const openNew = useCallback((type: TransactionType = 'expense', values?: TransactionPreset) => {
     setTransaction(undefined)
@@ -19,6 +22,10 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const openEdit = useCallback((tx: Transaction) => {
+    if (tx.shared_expense_id) {
+      setShared(tx)
+      return
+    }
     setTransaction(tx)
     setPreset(undefined)
     setOpen(true)
@@ -36,6 +43,14 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
         initialType={initialType}
         preset={preset}
       />
+      {shared && (
+        <SharedTransactionDialog
+          key={shared.id}
+          open
+          onOpenChange={(o) => !o && setShared(undefined)}
+          transaction={shared}
+        />
+      )}
     </QuickAddContext.Provider>
   )
 }

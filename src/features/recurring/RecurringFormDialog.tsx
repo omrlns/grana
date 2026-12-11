@@ -14,11 +14,12 @@ import { dateToYearMonth, formatInvoiceMonth, yearMonthToDate } from '@/domain/c
 import { parseBRL } from '@/domain/money'
 import { defaultStartMonth, occurrenceDate } from '@/domain/recurring'
 import { isPaymentMethodAllowed, paymentMethodsByAccountType, type PaymentMethod } from '@/domain/transactions'
-import { useAccounts } from '@/features/accounts/api'
+import { isShared, useAccounts } from '@/features/accounts/api'
 import { useCategories } from '@/features/categories/api'
 import { amountText } from '@/features/transactions/form'
 import { paymentMethodLabels } from '@/features/transactions/api'
 import { dbErrorMessage } from '@/lib/db-errors'
+import { useSpace } from '@/features/money/api'
 import { useSaveRecurring, type Recurring } from './api'
 
 const schema = z.object({
@@ -29,6 +30,7 @@ const schema = z.object({
   accountId: z.string().min(1, 'Escolha a conta'),
   paymentMethod: z.string().min(1, 'Escolha a forma de pagamento'),
   startsAt: z.string(),
+  shared: z.boolean(),
 })
 type Values = z.infer<typeof schema>
 
@@ -49,6 +51,7 @@ function toFormValues(r?: Recurring): Values {
     accountId: r?.account_id ?? '',
     paymentMethod: r?.payment_method ?? '',
     startsAt: r?.starts_at ?? yearMonthToDate(defaultStartMonth(day, today)),
+    shared: !!r?.space_id,
   }
 }
 
@@ -56,6 +59,9 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
   const { data: accounts = [] } = useAccounts()
   const { data: categories = [] } = useCategories()
   const save = useSaveRecurring()
+  const { data: space } = useSpace()
+  // Sharing needs a complete MÔNEY space (both members).
+  const canShare = !!space?.me && !!space.partner
   const {
     register,
     control,
@@ -71,7 +77,7 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
   }, [open, recurring, reset])
 
   const [day, accountId, startsAt] = useWatch({ control, name: ['day', 'accountId', 'startsAt'] })
-  const accountOptions = accounts.filter((a) => !a.archived_at || a.id === recurring?.account_id)
+  const accountOptions = accounts.filter((a) => !isShared(a) && (!a.archived_at || a.id === recurring?.account_id))
   const account = accountOptions.find((a) => a.id === accountId)
   const categoryOptions = categories.filter(
     (c) => c.kind === 'expense' && (!c.archived_at || c.id === recurring?.category_id),
@@ -104,6 +110,7 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
       category_id: values.categoryId,
       account_id: values.accountId,
       payment_method: values.paymentMethod as PaymentMethod,
+      space_id: values.shared && space?.me ? space.me.space_id : null,
     }
     try {
       if (recurring) await save.mutateAsync({ id: recurring.id, ...payload })
@@ -182,6 +189,17 @@ export function RecurringFormDialog({ open, onOpenChange, recurring }: Props) {
                 </SelectField>
               )}
             </div>
+            {(canShare || recurring?.space_id) && (
+              <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+                <input type="checkbox" {...register('shared')} className="mt-0.5 size-4 accent-primary" />
+                <span>
+                  <span className="block font-medium">Compartilhar no MÔNEY</span>
+                  <span className="block text-muted-foreground">
+                    Todo mês entra como gasto do casal, meio a meio com {space?.partner?.display_name ?? 'a outra pessoa'}, pago por você.
+                  </span>
+                </span>
+              </label>
+            )}
             {!recurring && (
               <SelectField
                 {...register('startsAt')}

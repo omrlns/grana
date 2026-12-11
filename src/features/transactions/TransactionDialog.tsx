@@ -34,7 +34,7 @@ import { MAX_INSTALLMENTS, splitInstallments } from '@/domain/installments'
 import { invoiceToPay } from '@/domain/invoices'
 import { formatBRL, parseBRL } from '@/domain/money'
 import { paymentMethodsByAccountType, type TransactionType } from '@/domain/transactions'
-import { isCard, useAccounts, useCardCycles } from '@/features/accounts/api'
+import { isCard, isShared, useAccounts, useCardCycles } from '@/features/accounts/api'
 import { useCategories } from '@/features/categories/api'
 import { dbErrorMessage } from '@/lib/db-errors'
 import {
@@ -134,7 +134,10 @@ export function TransactionDialog({ open, onOpenChange, transaction, initialType
 
   // Accounts/categories archived after the transaction was created still show when editing it.
   const selectable = useMemo(
-    () => accounts.filter((a) => !a.archived_at || a.id === transaction?.account_id || a.id === transaction?.to_account_id),
+    () =>
+      accounts.filter(
+        (a) => !isShared(a) && (!a.archived_at || a.id === transaction?.account_id || a.id === transaction?.to_account_id),
+      ),
     [accounts, transaction],
   )
   // Cards only take expenses (purchases) and receive transfers (invoice payments).

@@ -6,14 +6,14 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatFinancialMonth } from '@/domain/financial-month'
 import { summarize } from '@/domain/transactions'
-import { isCard, useAccounts } from '@/features/accounts/api'
+import { isCard, isShared, useAccounts } from '@/features/accounts/api'
 import { useAuth } from '@/features/auth/auth-context'
 import { useCategories } from '@/features/categories/api'
 import { useTransactions } from '@/features/transactions/api'
 import { useQuickAdd } from '@/features/transactions/quick-add-context'
 import { TransactionList } from '@/features/transactions/TransactionList'
 import { useFinancialMonth } from '@/features/transactions/use-financial-month'
-import { BudgetsCard, InvoicesCard, RecurringCard, SummaryCard } from './HomeCards'
+import { BudgetsCard, InvoicesCard, MoneyCard, RecurringCard, SummaryCard } from './HomeCards'
 
 export function HomePage() {
   const { user } = useAuth()
@@ -24,8 +24,8 @@ export function HomePage() {
   const { data: transactions, isLoading: loadingTransactions } = useTransactions(range)
   const { openNew, openEdit } = useQuickAdd()
 
-  // Card balances are debt on invoices, not money in accounts.
-  const active = accounts?.filter((a) => !a.archived_at && !isCard(a)) ?? []
+  // Card balances are debt on invoices and the MÔNEY balance is owed between the couple: neither is money in accounts.
+  const active = accounts?.filter((a) => !a.archived_at && !isCard(a) && !isShared(a)) ?? []
   const total = active.reduce((sum, a) => sum + a.balance, 0)
   const totals = summarize(transactions ?? [])
   const lookups = useMemo(
@@ -79,6 +79,7 @@ export function HomePage() {
         </SummaryCard>
 
         <BudgetsCard month={month} />
+        <MoneyCard />
         <InvoicesCard />
         <RecurringCard />
       </div>

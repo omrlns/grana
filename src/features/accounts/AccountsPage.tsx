@@ -19,7 +19,7 @@ import { InvoiceStatusBadge } from '@/features/invoices/InvoiceStatusBadge'
 import { useCardOverviews, type CardOverview } from '@/features/invoices/use-card-overviews'
 import { dbErrorMessage } from '@/lib/db-errors'
 import { AccountFormDialog } from './AccountFormDialog'
-import { accountTypeLabels, isCard, useAccounts, useSetAccountArchived, type AccountWithBalance } from './api'
+import { accountTypeLabels, isCard, isShared, useAccounts, useSetAccountArchived, type AccountWithBalance } from './api'
 import { CardFormDialog } from './CardFormDialog'
 
 export function AccountsPage() {
@@ -31,8 +31,9 @@ export function AccountsPage() {
   const [cardFormOpen, setCardFormOpen] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
 
-  const active = accounts?.filter((a) => !a.archived_at && !isCard(a)) ?? []
-  const archived = accounts?.filter((a) => a.archived_at) ?? []
+  // Cards have their own section; the MÔNEY account lives on the MÔNEY screen.
+  const active = accounts?.filter((a) => !a.archived_at && !isCard(a) && !isShared(a)) ?? []
+  const archived = accounts?.filter((a) => a.archived_at && !isShared(a)) ?? []
   const total = active.reduce((sum, a) => sum + a.balance, 0)
 
   function openAccountForm(account?: AccountWithBalance) {

@@ -23,6 +23,7 @@ export const paymentMethodLabels: Record<NonNullable<Transaction['payment_method
   debit: 'Débito',
   cash: 'Dinheiro',
   credit: 'Crédito',
+  shared: 'MÔNEY',
 }
 
 /** Transactions with date in [start, end], newest first. */

@@ -1,4 +1,4 @@
-import { CreditCard, House, Landmark, List, LogOut, PiggyBank, Plus, Repeat, Settings, Shapes, type LucideIcon } from 'lucide-react'
+import { CreditCard, HeartHandshake, House, Landmark, List, LogOut, PiggyBank, Plus, Repeat, Settings, Shapes, type LucideIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -14,8 +14,9 @@ const navItems: NavItem[] = [
   { to: '/', label: 'Início', icon: House, end: true },
   { to: '/lancamentos', label: 'Lançamentos', icon: List },
   { to: '/orcamentos', label: 'Orçamentos', icon: PiggyBank },
-  { to: '/faturas', label: 'Faturas', icon: CreditCard },
+  { to: '/money', label: 'MÔNEY', icon: HeartHandshake },
   // Mobile reaches these from Início and Configurações.
+  { to: '/faturas', label: 'Faturas', icon: CreditCard, desktopOnly: true },
   { to: '/gastos-fixos', label: 'Gastos fixos', icon: Repeat, desktopOnly: true },
   { to: '/contas', label: 'Contas', icon: Landmark, desktopOnly: true },
   { to: '/categorias', label: 'Categorias', icon: Shapes, desktopOnly: true },

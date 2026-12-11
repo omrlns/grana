@@ -12,7 +12,11 @@ import { BudgetBar } from '@/features/budgets/BudgetBar'
 import { useBudgetOverview } from '@/features/budgets/use-budget-overview'
 import { InvoiceStatusBadge } from '@/features/invoices/InvoiceStatusBadge'
 import { useCardOverviews } from '@/features/invoices/use-card-overviews'
+import { useSharedExpenses, useSpace } from '@/features/money/api'
+import { BalanceText } from '@/features/money/MoneyPage'
 import { useRecurring } from '@/features/recurring/api'
+import { balanceStatus, runningBalance } from '@/domain/shared-expenses'
+import { cn } from '@/lib/utils'
 
 /** Home summary card: a title value and a link to the detail screen. */
 export function SummaryCard({
@@ -127,6 +131,43 @@ export function RecurringCard() {
           )
         })
       )}
+    </SummaryCard>
+  )
+}
+
+export function MoneyCard() {
+  const { data: space } = useSpace()
+  const { data: entries } = useSharedExpenses(space?.partner ? space.me?.space_id : undefined)
+  if (!space) return null
+  if (!space.me) {
+    if (space.receivedInvites.length === 0) return null
+    return (
+      <SummaryCard label="MÔNEY" to="/money" linkLabel="Ver convite">
+        <p>{space.receivedInvites[0].invited_by_name} te convidou para dividir os gastos do casal.</p>
+      </SummaryCard>
+    )
+  }
+  if (!space.partner || !entries) return null
+  const balance = runningBalance(entries, space.me.user_id).at(-1)?.balance ?? 0
+  const status = balanceStatus(balance)
+  return (
+    <SummaryCard
+      label="MÔNEY: saldo do casal"
+      value={
+        <Money
+          cents={balance}
+          signed
+          className={cn(
+            'text-3xl font-semibold',
+            status === 'owed' && 'text-emerald-600 dark:text-emerald-400',
+            status === 'owes' && 'text-red-600 dark:text-red-400',
+          )}
+        />
+      }
+      to="/money"
+      linkLabel="MÔNEY"
+    >
+      <BalanceText balance={balance} partnerName={space.partner.display_name} />
     </SummaryCard>
   )
 }

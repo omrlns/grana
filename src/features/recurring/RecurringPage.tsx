@@ -74,6 +74,7 @@ export function RecurringPage() {
               Dia {r.day} · {accountName.get(r.account_id) ?? '?'} · {paymentMethodLabels[r.payment_method]}
             </p>
           </div>
+          {r.space_id && <Badge variant="outline">MÔNEY</Badge>}
           {r.archived_at ? (
             <Badge variant="secondary">Encerrado</Badge>
           ) : (

@@ -11,6 +11,7 @@ import { SignInPage } from '@/features/auth/SignInPage'
 import { SignUpPage } from '@/features/auth/SignUpPage'
 import { HomePage } from '@/features/home/HomePage'
 import { InvoicesPage } from '@/features/invoices/InvoicesPage'
+import { MoneyPage } from '@/features/money/MoneyPage'
 import { RecurringPage } from '@/features/recurring/RecurringPage'
 import { AppLayout } from './AppLayout'
 
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
           { path: 'lancamentos', element: <TransactionsPage /> },
           { path: 'orcamentos', element: <BudgetsPage /> },
           { path: 'faturas', element: <InvoicesPage /> },
+          { path: 'money', element: <MoneyPage /> },
           { path: 'gastos-fixos', element: <RecurringPage /> },
           { path: 'contas', element: <AccountsPage /> },
           { path: 'categorias', element: <CategoriesPage /> },

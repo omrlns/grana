@@ -15,9 +15,12 @@ export const accountTypeLabels: Record<Account['type'], string> = {
   checking: 'Conta corrente',
   wallet: 'Carteira (dinheiro)',
   credit_card: 'Cartão de crédito',
+  shared: 'MÔNEY',
 }
 
 export const isCard = (a: Pick<Account, 'type'>) => a.type === 'credit_card'
+/** The MÔNEY account: moved only by shared expenses, never picked in forms. */
+export const isShared = (a: Pick<Account, 'type'>) => a.type === 'shared'
 
 /** All accounts and cards (archived included) with their current balance, ordered by name. */
 export function useAccounts() {

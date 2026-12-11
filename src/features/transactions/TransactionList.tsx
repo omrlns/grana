@@ -51,7 +51,7 @@ function TransactionRow({ tx, lookups, onSelect }: { tx: Transaction; lookups: L
   let subtitle: string
   if (tx.type === 'transfer') {
     const to = tx.to_account_id ? lookups.accounts.get(tx.to_account_id) : undefined
-    if (tx.invoice_month) {
+    if (tx.invoice_month && to?.type === 'credit_card') {
       title = tx.description || `Fatura ${to?.name ?? ''}`.trim()
       subtitle = `${account?.name ?? '?'} → fatura de ${formatInvoiceMonth(dateToYearMonth(tx.invoice_month))}`
     } else {
