@@ -256,6 +256,7 @@ export type Database = {
           description: string
           generated_through: string | null
           id: string
+          interval_months: number
           payment_method: Database["public"]["Enums"]["payment_method"]
           space_id: string | null
           starts_at: string
@@ -274,6 +275,7 @@ export type Database = {
           description: string
           generated_through?: string | null
           id?: string
+          interval_months?: number
           payment_method: Database["public"]["Enums"]["payment_method"]
           space_id?: string | null
           starts_at: string
@@ -291,6 +293,7 @@ export type Database = {
           description?: string
           generated_through?: string | null
           id?: string
+          interval_months?: number
           payment_method?: Database["public"]["Enums"]["payment_method"]
           space_id?: string | null
           starts_at?: string
