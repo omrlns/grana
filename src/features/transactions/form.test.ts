@@ -57,6 +57,7 @@ const row = (o: Partial<Transaction>): Transaction => ({
   purchase_id: null,
   recurring_id: null,
   recurring_period: null,
+  shared_expense_id: null,
   installment_number: null,
   installment_count: null,
   created_at: '',
