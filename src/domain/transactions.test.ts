@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { accountBalance, isPaymentMethodAllowed, summarize, type LedgerEntry } from './transactions'
+import { financialMonthOf } from './financial-month'
+import { accountBalance, competenceDate, isPaymentMethodAllowed, summarize, type LedgerEntry } from './transactions'
 
 const nubank = 'nubank'
 const itau = 'itau'
@@ -56,5 +57,32 @@ describe('isPaymentMethodAllowed', () => {
     expect(isPaymentMethodAllowed('credit_card', 'pix')).toBe(false)
     expect(isPaymentMethodAllowed('checking', 'credit')).toBe(false)
     expect(isPaymentMethodAllowed('wallet', 'credit')).toBe(false)
+  })
+})
+
+describe('competenceDate (rule 2: card purchases follow the card)', () => {
+  // Purchase on 11/12/2026 in 3× on a card whose next invoice is January.
+  it('a card installment counts in its invoice month, not on its date', () => {
+    expect(competenceDate({ type: 'expense', date: '2026-12-11', invoice_month: '2027-01-01' })).toBe('2027-01-01')
+    expect(competenceDate({ type: 'expense', date: '2027-01-11', invoice_month: '2027-02-01' })).toBe('2027-02-01')
+  })
+
+  it('a purchase moved to another invoice follows it', () => {
+    expect(competenceDate({ type: 'expense', date: '2026-12-02', invoice_month: '2027-01-01' })).toBe('2027-01-01')
+  })
+
+  it('other expenses and income count on their date', () => {
+    expect(competenceDate({ type: 'expense', date: '2026-12-20', invoice_month: null })).toBe('2026-12-20')
+    expect(competenceDate({ type: 'income', date: '2026-12-05', invoice_month: null })).toBe('2026-12-05')
+  })
+
+  it('invoice payments (transfers to the card) stay on their date', () => {
+    expect(competenceDate({ type: 'transfer', date: '2027-01-15', invoice_month: '2027-01-01' })).toBe('2027-01-15')
+  })
+
+  it('the invoice month always falls in the financial month of the same name', () => {
+    for (const startDay of [1, 5, 15, 26, 28]) {
+      expect(financialMonthOf('2027-01-01', startDay)).toEqual({ year: 2027, month: 1 })
+    }
   })
 })

@@ -54,6 +54,7 @@ const row = (o: Partial<Transaction>): Transaction => ({
   category_id: 'mercado',
   payment_method: 'pix',
   invoice_month: null,
+  competence_date: '2026-12-09',
   purchase_id: null,
   recurring_id: null,
   recurring_period: null,
