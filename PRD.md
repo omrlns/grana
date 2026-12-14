@@ -86,6 +86,7 @@ O uso começa do zero, sem importar histórico das planilhas.
 - Cada conta tem um **saldo inicial**, informado no cadastro.
 - Saldo da conta = saldo inicial + receitas − despesas ± transferências.
 - Cartão de crédito mostra o valor das faturas em aberto (e o limite disponível, se o limite for informado).
+- **Saldo nas contas** soma as contas correntes e a carteira. Uma conta pode ficar **fora do total** (ex.: caixinha ou reserva de investimento): o saldo dela continua aparecendo na própria conta, mas não entra no total. Transferir para ela continua sendo transferência (não é gasto).
 
 ### 4.6 Home
 
@@ -240,6 +241,9 @@ Notas da fase 4:
 - Gasto fixo compartilhado: entra todo mês no MÔNEY, meio a meio, pago por quem o cadastrou, com a conta ou o cartão do gasto fixo.
 - Ainda não há como sair de um espaço ou trocar a outra pessoa.
 
+Contas fora do total (depois da fase 4):
+- Opção "Somar no saldo nas contas" em cada conta corrente ou carteira, ligada por padrão. Desligada, a conta mostra o selo "Fora do total"; a tela de contas e a Início mostram à parte quanto está guardado fora do total.
+
 Gastos fixos a cada N meses (depois da fase 4):
 - Repetição: todo mês, a cada 2, 3 ou 6 meses, ou todo ano. Os meses do lançamento são contados a partir do mês de início.
 - Ao editar um gasto fixo que não é mensal, escolhe-se o mês do **próximo lançamento**. Mudar a repetição ou esse mês vale só daqui para a frente: nada já lançado ou já passado é lançado de novo.
@@ -256,3 +260,4 @@ Nenhuma no momento. Decisões já tomadas:
 - Convite do MÔNEY → sem e-mail automático; link compartilhado pelo próprio usuário (fase 4).
 - Quem lança no MÔNEY → qualquer um dos dois; a conta de quem pagou é a conta padrão dele no MÔNEY, que ele pode trocar no próprio lançamento (fase 4).
 - Gastos semestrais/anuais → gasto fixo com repetição a cada N meses; no orçamento, entra inteiro no mês do lançamento (§4.3).
+- Caixinhas de investimento → conta com "Somar no saldo nas contas" desligado: fica fora do total, sem novo tipo de conta (§4.5).
