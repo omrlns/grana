@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatDayMonthBR } from '@/domain/calendar'
+import { formatDateBR, formatDayMonthBR } from '@/domain/calendar'
 import { balanceStatus, runningBalance, type BalanceRow, type SharedKind } from '@/domain/shared-expenses'
 import { useActiveAccounts } from '@/features/accounts/api'
 import { dbErrorMessage } from '@/lib/db-errors'
@@ -184,11 +184,15 @@ function History({
         <tbody className="divide-y">
           {rows.map(({ entry, myShare, balance }) => (
             <tr key={entry.id} onClick={() => onSelect(entry)} className="cursor-pointer transition hover:bg-muted/60">
-              <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{formatDayMonthBR(entry.date)}</td>
+              <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                {/* Short date on phones leaves room for the description. */}
+                <span className="sm:hidden">{formatDateBR(entry.date).slice(0, 5)}</span>
+                <span className="hidden sm:inline">{formatDayMonthBR(entry.date)}</span>
+              </td>
               <td className="max-w-0 px-3 py-2">
                 <span className="block truncate font-medium">{title(entry)}</span>
                 <span className="block truncate text-xs text-muted-foreground sm:hidden">
-                  <Money cents={entry.total} /> · {payerName(entry.paidBy)}
+                  <span className="font-medium text-foreground/80">{entry.paidBy === me.user_id ? 'Você' : partner.display_name}</span> pagou · <Money cents={entry.total} />
                 </span>
                 {entry.kind === 'settlement' && (
                   <Badge variant="secondary" className="mt-0.5">
