@@ -1,3 +1,4 @@
+import type { ISODate } from './calendar'
 import type { Cents } from './money'
 
 export type TransactionType = 'income' | 'expense' | 'transfer'
@@ -36,6 +37,17 @@ export function summarize(entries: LedgerEntry[]): { income: Cents; expense: Cen
     else if (e.type === 'expense') expense += e.amount
   }
   return { income, expense, net: income - expense }
+}
+
+/**
+ * Date a transaction counts on in monthly totals and budgets (PRD §6.2, rule 2). Card purchases
+ * follow the card: each installment counts in its invoice's month (`invoiceMonth`, the 1st of the
+ * month, which always falls inside the financial month of the same name). Everything else, invoice
+ * payments included, counts on its own date. Mirrored by the generated column
+ * `transactions.competence_date`.
+ */
+export function competenceDate(entry: { type: TransactionType; date: ISODate; invoice_month: ISODate | null }): ISODate {
+  return entry.type === 'expense' && entry.invoice_month ? entry.invoice_month : entry.date
 }
 
 /** Effect of one transaction on one account's balance. */

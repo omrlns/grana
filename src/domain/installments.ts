@@ -16,7 +16,7 @@ export function splitInstallments(total: Cents, count: number): Cents[] {
 export type Installment = {
   number: number
   amount: Cents
-  /** Competence date: installment k counts on purchase date + (k−1) months (rule 2). */
+  /** Installment date: purchase date + (k−1) months. It counts in its invoice month (rule 2, see competenceDate). */
   date: ISODate
   invoiceMonth: YearMonth
 }
