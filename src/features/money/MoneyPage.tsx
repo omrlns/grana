@@ -169,50 +169,117 @@ function History({
       : e.description || e.categoryName || 'Gasto'
 
   return (
-    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-xs text-muted-foreground">
-          <tr>
-            <th className="px-3 py-2 text-left font-medium">Data</th>
-            <th className="px-3 py-2 text-left font-medium">Descrição</th>
-            <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">Total</th>
-            <th className="hidden px-3 py-2 text-left font-medium sm:table-cell">Pagou</th>
-            <th className="px-3 py-2 text-right font-medium">Minha parte</th>
-            <th className="px-3 py-2 text-right font-medium">Saldo</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y">
-          {rows.map(({ entry, myShare, balance }) => (
-            <tr key={entry.id} onClick={() => onSelect(entry)} className="cursor-pointer transition hover:bg-muted/60">
-              <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
-                {/* Short date on phones leaves room for the description. */}
-                <span className="sm:hidden">{formatDateBR(entry.date).slice(0, 5)}</span>
-                <span className="hidden sm:inline">{formatDayMonthBR(entry.date)}</span>
-              </td>
-              <td className="max-w-0 px-3 py-2">
-                <span className="block truncate font-medium">{title(entry)}</span>
-                <span className="block truncate text-xs text-muted-foreground sm:hidden">
-                  <span className="font-medium text-foreground/80">{entry.paidBy === me.user_id ? 'Você' : partner.display_name}</span> pagou · <Money cents={entry.total} />
-                </span>
-                {entry.kind === 'settlement' && (
-                  <Badge variant="secondary" className="mt-0.5">
-                    Acerto
-                  </Badge>
-                )}
-              </td>
-              <td className="hidden px-3 py-2 text-right sm:table-cell">
+    <>
+      {/* Phones: a list, with who paid as a colored initial at the start of each row. */}
+      <div className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 sm:hidden">
+        {rows.map(({ entry, myShare, balance }) => (
+          <button
+            key={entry.id}
+            type="button"
+            onClick={() => onSelect(entry)}
+            className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm transition hover:bg-muted/60"
+          >
+            <PayerBadge entry={entry} me={me} partner={partner} />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-muted-foreground">
+                {formatDateBR(entry.date).slice(0, 5)}
+              </p>
+              {/* Cut with "…" when it doesn't fit. */}
+              <p className="truncate font-medium">{title(entry)}</p>
+            </div>
+            {/* Fixed widths keep the columns aligned from row to row. */}
+            <div className="w-[4.5rem] shrink-0 text-center">
+              <p className="text-[10px] font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase">total</p>
+              <p className="font-semibold whitespace-nowrap">
                 <Money cents={entry.total} />
-              </td>
-              <td className="hidden px-3 py-2 sm:table-cell">{payerName(entry.paidBy)}</td>
-              <td className="px-3 py-2 text-right">{entry.kind === 'expense' ? <Money cents={myShare} /> : '—'}</td>
-              <td className="px-3 py-2 text-right font-medium">
+              </p>
+            </div>
+            <div className="w-[4.5rem] shrink-0 text-center">
+              <p className="text-[10px] font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase">minha parte</p>
+              <p className="font-medium whitespace-nowrap">{entry.kind === 'expense' ? <Money cents={myShare} /> : '—'}</p>
+            </div>
+            <div className="w-[4.5rem] shrink-0 text-center">
+              <p className="text-[10px] font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase">saldo</p>
+              <p className="font-medium whitespace-nowrap">
                 <Money cents={balance} colored />
-              </td>
+              </p>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* Larger screens: the full table. */}
+      <div className="hidden overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 sm:block">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50 text-xs text-muted-foreground">
+            <tr>
+              <th className="px-3 py-2 text-left font-medium">Data</th>
+              <th className="px-3 py-2 text-left font-medium">Descrição</th>
+              <th className="px-3 py-2 text-right font-medium">Total</th>
+              <th className="px-3 py-2 text-left font-medium">Pagou</th>
+              <th className="px-3 py-2 text-right font-medium">Minha parte</th>
+              <th className="px-3 py-2 text-right font-medium">Saldo</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-y">
+            {rows.map(({ entry, myShare, balance }) => (
+              <tr key={entry.id} onClick={() => onSelect(entry)} className="cursor-pointer transition hover:bg-muted/60">
+                <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{formatDayMonthBR(entry.date)}</td>
+                <td className="max-w-0 px-3 py-2">
+                  <span className="block truncate font-medium">{title(entry)}</span>
+                  {entry.kind === 'settlement' && (
+                    <Badge variant="secondary" className="mt-0.5">
+                      Acerto
+                    </Badge>
+                  )}
+                </td>
+                <td className="px-3 py-2 text-right">
+                  <Money cents={entry.total} />
+                </td>
+                <td className="px-3 py-2">{payerName(entry.paidBy)}</td>
+                <td className="px-3 py-2 text-right">{entry.kind === 'expense' ? <Money cents={myShare} /> : '—'}</td>
+                <td className="px-3 py-2 text-right font-medium">
+                  <Money cents={balance} colored />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
+/** Who paid, at a glance: my initial in the app color, the partner's in amber; settlements get an arrows icon. */
+function PayerBadge({ entry, me, partner }: { entry: SharedExpense; me: SpaceMember; partner: SpaceMember }) {
+  const mine = entry.paidBy === me.user_id
+  const name = mine ? me.display_name : partner.display_name
+  const label = `${mine ? 'Você' : partner.display_name} pagou`
+  if (entry.kind === 'settlement') {
+    return (
+      <span
+        title={label}
+        aria-label={label}
+        className={cn(
+          'flex size-9 shrink-0 items-center justify-center rounded-full ring-2',
+          mine ? 'bg-primary/10 text-primary ring-primary' : 'bg-amber-500/10 text-amber-600 ring-amber-500',
+        )}
+      >
+        <ArrowLeftRight className="size-4" />
+      </span>
+    )
+  }
+  return (
+    <span
+      title={label}
+      aria-label={label}
+      className={cn(
+        'flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white',
+        mine ? 'bg-primary' : 'bg-amber-500',
+      )}
+    >
+      {name.trim().charAt(0).toUpperCase() || '?'}
+    </span>
   )
 }
 
