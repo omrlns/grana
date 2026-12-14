@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
+import { accountsTotal } from '@/domain/accounts'
 import { formatDateBR } from '@/domain/calendar'
 import { InvoiceStatusBadge } from '@/features/invoices/InvoiceStatusBadge'
 import { useCardOverviews, type CardOverview } from '@/features/invoices/use-card-overviews'
@@ -34,7 +35,9 @@ export function AccountsPage() {
   // Cards have their own section; the MÔNEY account lives on the MÔNEY screen.
   const active = accounts?.filter((a) => !a.archived_at && !isCard(a) && !isShared(a)) ?? []
   const archived = accounts?.filter((a) => a.archived_at && !isShared(a)) ?? []
-  const total = active.reduce((sum, a) => sum + a.balance, 0)
+  const total = accountsTotal(active)
+  const setAside = active.filter((a) => !a.include_in_total).reduce((sum, a) => sum + a.balance, 0)
+  const hasSetAside = active.some((a) => !a.include_in_total)
 
   function openAccountForm(account?: AccountWithBalance) {
     setEditing(account)
@@ -83,6 +86,11 @@ export function AccountsPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? <Skeleton className="h-8 w-40" /> : <Money cents={total} colored className="text-3xl font-semibold" />}
+          {hasSetAside && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              + <Money cents={setAside} /> guardados fora do total
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -180,6 +188,7 @@ function AccountCard({
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{accountTypeLabels[account.type]}</span>
             {account.archived_at && <Badge variant="secondary">Arquivada</Badge>}
+            {!account.include_in_total && <Badge variant="outline">Fora do total</Badge>}
           </div>
         </div>
         <Money cents={account.balance} colored className="font-semibold" />

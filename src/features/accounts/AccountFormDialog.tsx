@@ -20,6 +20,7 @@ const schema = z.object({
   type: z.enum(['checking', 'wallet']),
   color: z.string(),
   initialBalance: z.string().refine((v) => v.trim() === '' || parseBRL(v) !== null, 'Valor inválido'),
+  includeInTotal: z.boolean(),
 })
 type Values = z.infer<typeof schema>
 
@@ -36,6 +37,7 @@ function toFormValues(account?: Account): Values {
     type: account?.type === 'wallet' ? 'wallet' : 'checking',
     color: account?.color ?? palette[0],
     initialBalance: account ? formatBRL(account.initial_balance).replace(/R\$\s?/, '') : '',
+    includeInTotal: account?.include_in_total ?? true,
   }
 }
 
@@ -58,6 +60,7 @@ export function AccountFormDialog({ open, onOpenChange, account }: Props) {
       name: values.name,
       color: values.color,
       initial_balance: values.initialBalance.trim() ? parseBRL(values.initialBalance)! : 0,
+      include_in_total: values.includeInTotal,
     }
     try {
       if (account) await save.mutateAsync({ id: account.id, ...payload })
@@ -97,6 +100,15 @@ export function AccountFormDialog({ open, onOpenChange, account }: Props) {
               />
               <FieldDescription>Quanto tinha na conta quando começou a usar o GRANA.</FieldDescription>
             </div>
+            <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+              <input type="checkbox" {...register('includeInTotal')} className="mt-0.5 size-4 accent-primary" />
+              <span>
+                <span className="block font-medium">Somar no saldo nas contas</span>
+                <span className="block text-muted-foreground">
+                  Desmarque para caixinhas e reservas de investimento: o saldo continua na conta, mas fica fora do total.
+                </span>
+              </span>
+            </label>
             <Field>
               <FieldLabel htmlFor="account-color">Cor</FieldLabel>
               <Controller

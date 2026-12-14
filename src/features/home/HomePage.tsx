@@ -4,6 +4,7 @@ import { Money } from '@/components/Money'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { accountsTotal, countsInTotal } from '@/domain/accounts'
 import { formatFinancialMonth } from '@/domain/financial-month'
 import { summarize } from '@/domain/transactions'
 import { isCard, isShared, useAccounts } from '@/features/accounts/api'
@@ -24,9 +25,11 @@ export function HomePage() {
   const { data: transactions, isLoading: loadingTransactions } = useTransactions(range)
   const { openNew, openEdit } = useQuickAdd()
 
-  // Card balances are debt on invoices and the MÔNEY balance is owed between the couple: neither is money in accounts.
-  const active = accounts?.filter((a) => !a.archived_at && !isCard(a) && !isShared(a)) ?? []
-  const total = active.reduce((sum, a) => sum + a.balance, 0)
+  // Only checking accounts and wallets the user didn't set aside (see countsInTotal).
+  const open = accounts?.filter((a) => !a.archived_at) ?? []
+  const active = open.filter(countsInTotal)
+  const total = accountsTotal(open)
+  const setAside = open.filter((a) => !isCard(a) && !isShared(a) && !a.include_in_total)
   const totals = summarize(transactions ?? [])
   const lookups = useMemo(
     () => ({
@@ -54,6 +57,12 @@ export function HomePage() {
               <Money cents={a.balance} colored />
             </div>
           ))}
+          {setAside.length > 0 && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <span className="flex-1 truncate">Fora do total ({setAside.map((a) => a.name).join(', ')})</span>
+              <Money cents={setAside.reduce((sum, a) => sum + a.balance, 0)} />
+            </div>
+          )}
         </SummaryCard>
 
         <SummaryCard
