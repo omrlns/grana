@@ -73,7 +73,7 @@ O uso começa do zero, sem importar histórico das planilhas.
 ### 4.4 Orçamentos
 
 - Valor **mensal por categoria** de despesa.
-- Calculado por **mês financeiro**, usando a **data da compra** (ver regra 6.2).
+- Calculado por **mês financeiro**: compras no cartão contam no **mês da fatura**; o resto, na data do lançamento (ver regra 6.2).
 - **Saldo acumulativo:**
   - `saldo do mês = orçamento do mês + saldo do mês anterior − gasto do mês`
   - Se sobrar, o saldo positivo passa para o mês seguinte.
@@ -151,17 +151,19 @@ Exemplo com o Nubank (fecha 18, vence 25) e mês financeiro começando no dia 1 
 
 | Compra | Valor | Fatura | Conta no "total gasto" de |
 |---|---|---|---|
-| 20/11 | R$ 40 | dezembro (vence 25/12) | **novembro** (01/11–30/11) |
-| 10/12 | R$ 60 | dezembro (vence 25/12) | **dezembro** (01/12–31/12) |
+| 20/11 | R$ 40 | dezembro (vence 25/12) | **dezembro** (mês da fatura) |
+| 10/12 | R$ 60 | dezembro (vence 25/12) | **dezembro** (mês da fatura) |
 | 25/12 — pagamento da fatura | R$ 100 | — | **nada** (transferência Itaú/Nubank → cartão) |
 
-Total gasto: R$ 40 em novembro + R$ 60 em dezembro = R$ 100, uma vez só. A fatura que atravessa dois meses tem cada compra contada no seu próprio mês.
+Total gasto: R$ 100 em dezembro, uma vez só, no mês da fatura que paga essas compras.
 
 ### 6.2 Mês financeiro e competência (opção A)
 - O mês financeiro começa no dia configurado pelo usuário (1 a 28; padrão e escolha do dono: dia 1, o mês do calendário) e leva o nome do mês em que termina.
 - O mês financeiro é um só por usuário e é independente do ciclo de cada cartão: cada cartão tem o próprio fechamento e vencimento (§4.2).
-- Orçamentos e relatórios de gasto usam a **data da compra**, para qualquer forma de pagamento.
-- Parcelas: a parcela *k* conta no mês financeiro de `data da compra + (k−1) meses`.
+- **Compras no cartão seguem o cartão:** cada parcela conta no mês financeiro com o nome do **mês da fatura** em que ela cai (a fatura "janeiro/2027 · vence 15/01" conta em janeiro). Ex.: compra em 3× no dia 11/12, depois do fechamento → parcelas em janeiro, fevereiro e março. Se a compra for movida para outra fatura, passa a contar no mês dela.
+- Os demais lançamentos (Pix, débito, dinheiro, receitas, parte do MÔNEY) contam na **data do lançamento**. Pagamento de fatura é transferência e não conta.
+- Em Lançamentos, a parcela aparece no mês em que conta, com a data da parcela e a indicação "fatura de …" quando o mês da data é outro.
+- (Revisado depois da fase 4: antes, tudo contava pela data da compra e a parcela *k* em `data da compra + (k−1) meses`, o que adiantava um mês em relação à fatura.)
 - A visão de **caixa** (quando o dinheiro sai) fica na tela de Faturas.
 - Se essa regra não funcionar no uso real, pode ser revista.
 
@@ -261,3 +263,4 @@ Nenhuma no momento. Decisões já tomadas:
 - Quem lança no MÔNEY → qualquer um dos dois; a conta de quem pagou é a conta padrão dele no MÔNEY, que ele pode trocar no próprio lançamento (fase 4).
 - Gastos semestrais/anuais → gasto fixo com repetição a cada N meses; no orçamento, entra inteiro no mês do lançamento (§4.3).
 - Caixinhas de investimento → conta com "Somar no saldo nas contas" desligado: fica fora do total, sem novo tipo de conta (§4.5).
+- Mês em que a compra no cartão conta → o mês da fatura (o do nome da fatura, não o do vencimento); em Lançamentos, a compra aparece no mês em que conta (§6.2, revisão da opção A).
