@@ -582,6 +582,7 @@ export type Database = {
           account_id: string
           amount: number
           category_id: string | null
+          competence_date: string | null
           created_at: string
           date: string
           description: string
@@ -604,6 +605,7 @@ export type Database = {
           account_id: string
           amount: number
           category_id?: string | null
+          competence_date?: never
           created_at?: string
           date: string
           description?: string
@@ -625,6 +627,7 @@ export type Database = {
           account_id?: string
           amount?: number
           category_id?: string | null
+          competence_date?: never
           created_at?: string
           date?: string
           description?: string
@@ -794,6 +797,7 @@ export type Database = {
           account_id: string
           amount: number
           category_id: string | null
+          competence_date: string | null
           created_at: string
           date: string
           description: string
