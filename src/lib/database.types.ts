@@ -47,6 +47,7 @@ export type Database = {
           credit_limit: number | null
           default_payment_account_id: string | null
           id: string
+          include_in_total: boolean
           initial_balance: number
           name: string
           type: Database["public"]["Enums"]["account_type"]
@@ -61,6 +62,7 @@ export type Database = {
           credit_limit?: number | null
           default_payment_account_id?: string | null
           id?: string
+          include_in_total?: boolean
           initial_balance?: number
           name: string
           type: Database["public"]["Enums"]["account_type"]
@@ -74,6 +76,7 @@ export type Database = {
           credit_limit?: number | null
           default_payment_account_id?: string | null
           id?: string
+          include_in_total?: boolean
           initial_balance?: number
           name?: string
           type?: Database["public"]["Enums"]["account_type"]
@@ -833,6 +836,7 @@ export type Database = {
           credit_limit: number | null
           default_payment_account_id: string | null
           id: string
+          include_in_total: boolean
           initial_balance: number
           name: string
           type: Database["public"]["Enums"]["account_type"]
