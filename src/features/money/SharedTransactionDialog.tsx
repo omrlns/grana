@@ -11,7 +11,7 @@ import { formatDateBR } from '@/domain/calendar'
 import { formatInvoiceMonth, invoiceMonthOf, yearMonthToDate } from '@/domain/card-cycle'
 import { isCard, isShared, useAccounts, useCardCycles } from '@/features/accounts/api'
 import { useCategories } from '@/features/categories/api'
-import { useSaveTransaction, type Transaction } from '@/features/transactions/api'
+import { asInput, useSaveTransaction, type Transaction } from '@/features/transactions/api'
 import { dbErrorMessage } from '@/lib/db-errors'
 
 type Props = {
@@ -52,9 +52,9 @@ export function SharedTransactionDialog({ open, onOpenChange, transaction: tx }:
         if (account && isCard(account) && !cardCycles?.length) return toast.error('Cartão sem datas de fechamento.')
         const invoice_month = cardCycles ? yearMonthToDate(invoiceMonthOf(tx.date, cardCycles)) : null
         const side = moneyIsSource ? { to_account_id: accountId } : { account_id: accountId }
-        await save.mutateAsync({ original: tx, rows: [{ ...tx, ...side, invoice_month }] })
+        await save.mutateAsync({ original: tx, rows: [{ ...asInput(tx), ...side, invoice_month }] })
       } else {
-        await save.mutateAsync({ original: tx, rows: [{ ...tx, category_id: categoryId }] })
+        await save.mutateAsync({ original: tx, rows: [{ ...asInput(tx), category_id: categoryId }] })
       }
       toast.success('Lançamento atualizado.')
       onOpenChange(false)

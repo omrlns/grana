@@ -12,6 +12,11 @@ export type TransactionInput = Omit<TablesInsert<'transactions'>, 'id' | 'user_i
 
 export const transactionsKey = ['transactions'] as const
 
+/** A saved transaction as input again (the generated competence_date can't be written). */
+export function asInput({ competence_date: _competence, ...tx }: Transaction): TransactionInput {
+  return tx
+}
+
 export const transactionTypeLabels: Record<Transaction['type'], string> = {
   expense: 'Despesa',
   income: 'Receita',
@@ -27,6 +32,7 @@ export const paymentMethodLabels: Record<NonNullable<Transaction['payment_method
 }
 
 /** Transactions with date in [start, end], newest first. */
+/** Transactions that count in the range: card purchases by their invoice month (competence_date, rule 2). */
 export function useTransactions(range: { start: ISODate; end: ISODate }) {
   return useQuery({
     queryKey: [...transactionsKey, range.start, range.end],
@@ -36,8 +42,8 @@ export function useTransactions(range: { start: ISODate; end: ISODate }) {
         await supabase
           .from('transactions')
           .select('*')
-          .gte('date', range.start)
-          .lte('date', range.end)
+          .gte('competence_date', range.start)
+          .lte('competence_date', range.end)
           .order('date', { ascending: false })
           .order('created_at', { ascending: false }),
       ),

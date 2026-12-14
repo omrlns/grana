@@ -5,6 +5,7 @@ import type { Account } from '@/features/accounts/api'
 import type { Category } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { dateToYearMonth, formatInvoiceMonth } from '@/domain/card-cycle'
+import { competenceDate } from '@/domain/transactions'
 import { paymentMethodLabels, type Transaction } from './api'
 
 type Lookups = {
@@ -61,7 +62,10 @@ function TransactionRow({ tx, lookups, onSelect }: { tx: Transaction; lookups: L
   } else {
     title = tx.description || category?.name || 'Sem descrição'
     if (tx.installment_count && tx.installment_count > 1) title += ` (${tx.installment_number}/${tx.installment_count})`
+    // A card purchase counts in its invoice month, which may differ from its date (rule 2).
+    const competence = competenceDate(tx)
     const parts = [
+      competence !== tx.date ? `fatura de ${formatInvoiceMonth(dateToYearMonth(competence))}` : undefined,
       tx.recurring_id ? 'Fixo' : undefined,
       tx.description ? category?.name : undefined,
       account?.name,
